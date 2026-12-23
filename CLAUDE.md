@@ -1,6 +1,6 @@
 # StorePulse
 
-An internal data portal for a fictional coffee chain. People search a data catalog, request access to a dataset, get approved, then ask a Genie agent about it in plain English. The agent can only use data the signed-in user is approved to see.
+An internal data portal for a fictional coffee chain. People search a data catalog, request access to a dataset, get approved, then ask a Genie agent about it in plain English. There are two agents, and a person can use one only when they are approved for all of its tables.
 
 This is a portfolio project. Prefer simple, readable code over clever code.
 
@@ -28,6 +28,7 @@ This is a portfolio project. Prefer simple, readable code over clever code.
 - `packages/ui`: shared components (button, table, form field, status badge, dialog)
 - `packages/eval`: Genie benchmark questions, correct SQL and results
 - `data`: scripts that create the synthetic tables
+- `genie`: configuration of the two Genie agents, and the script that creates or updates them
 - `docs`: architecture, decisions, runbook
 
 ## Cost: this project must stay at $0
@@ -44,6 +45,19 @@ This is a portfolio project. Prefer simple, readable code over clever code.
 - Genie must run as the signed-in user. Never call it as the app's service principal.
 - `databricks.yml` must list `genie` under `user_api_scopes`. Adding a resource can silently drop scopes, so check after every deploy.
 - Permission checks only count on the deployed app. Local development imitates the user's identity but not scopes or consent.
+
+## Genie agents
+| Agent | Tables |
+|---|---|
+| Store Performance | `stores`, `sales`, `inventory` |
+| Labor and Staffing | `stores`, `sales`, `shifts` (restricted) |
+
+- Genie requires SELECT on every table attached to an agent, even if a question uses only some of them. That is why there are two agents.
+- The portal shows an agent as available only when the user has access to all of its tables. Otherwise it names the missing tables and lets the user request them.
+- Work out availability on the server, from the user's current Unity Catalog access. It is there to help the user. Unity Catalog is what enforces access.
+- Change agents by editing `genie/` and running `node genie/deploy.mjs`, not on the website, so the repo stays correct.
+- Keep the agents in `/Workspace/StorePulse`, which only admins can access. Agents inherit access from their folder, and every user can manage anything in `/Shared`.
+- Never add the Stage 7 benchmark questions, or reworded copies of them, to an agent's examples or instructions. That would make the score meaningless.
 
 ## Permission flow
 1. A requester asks for a dataset and gives a reason.
