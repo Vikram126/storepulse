@@ -1,0 +1,13 @@
+{
+  "title": "Labor and Staffing",
+  "description": "Answers questions about staffing levels, hours and labor cost, including labor cost compared with revenue, for a fictional coffee chain. Uses the stores, sales and shifts tables. The shifts table is restricted because it contains labor cost. Synthetic data, 2026-09-22 to 2026-12-20.",
+  "tables": ["stores", "sales", "shifts"],
+  "joinToStores": ["sales", "shifts"],
+  "exampleNumbers": [7, 8],
+  "instructions": [
+    "Revenue means net_revenue, which is after discounts.",
+    "Weekends are Saturday and Sunday. All other days are weekdays.",
+    "The data covers 2026-09-22 to 2026-12-20. Always state the dates used in the answer. If the user says latest or most recent, use the latest date in the data, not today's date.",
+    "Total each daily table to the level the question needs before joining it to another daily table, so rows are not counted twice. Sales has one row per product and shifts has one row per shift, so never join their raw rows."
+  ]
+}

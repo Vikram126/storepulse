@@ -5,6 +5,8 @@ Eight questions with correct SQL for the tables in `storepulse.storepulse`.
 - The daily data covers **2026-09-22 to 2026-12-20**. Questions use exact dates or "the latest date in the data", because the data does not move with the calendar.
 - "Revenue" always means `net_revenue`, which is after discounts.
 - `shifts` is restricted because it contains labor cost. Questions 7 and 8 need access to it.
+- Questions 1 to 6 are examples for the **Store Performance** agent. Questions 7 and 8 are for **Labor and Staffing**.
+- `genie/deploy.mjs` sends these questions and queries to the agents, so never add Stage 7 benchmark questions here.
 - To run every query: `node data/run.mjs docs/genie-examples.md`
 
 ## 1. What was total revenue by region from 2026-09-22 to 2026-12-20?

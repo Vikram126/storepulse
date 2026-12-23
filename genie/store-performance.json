@@ -1,0 +1,13 @@
+{
+  "title": "Store Performance",
+  "description": "Answers questions about sales, revenue, stock and stockouts by store, region, product and day for a fictional coffee chain. Uses the stores, sales and inventory tables. Synthetic data, 2026-09-22 to 2026-12-20.",
+  "tables": ["stores", "sales", "inventory"],
+  "joinToStores": ["sales", "inventory"],
+  "exampleNumbers": [1, 2, 3, 4, 5, 6],
+  "instructions": [
+    "Revenue means net_revenue, which is after discounts.",
+    "Weekends are Saturday and Sunday. All other days are weekdays.",
+    "The data covers 2026-09-22 to 2026-12-20. Always state the dates used in the answer. If the user says latest or most recent, use the latest date in the data, not today's date.",
+    "Total each daily table to the level the question needs before joining it to another daily table, so rows are not counted twice. The one exception is joining sales to inventory on store, day and product together, because those rows match one to one."
+  ]
+}
