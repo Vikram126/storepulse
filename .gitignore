@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Packages and build output
+node_modules/
+dist/
+.turbo/
+
+# Local tools
+.databricks/
+.claude/settings.local.json
+*.log
