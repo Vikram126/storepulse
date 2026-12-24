@@ -7,6 +7,6 @@
     "noEmit": true,
     "rootDir": "./"
   },
-  "include": ["server/**/*", "shared/**/*", "config/**/*"],
+  "include": ["db/**/*", "server/**/*", "shared/**/*", "config/**/*"],
   "exclude": ["node_modules", "dist", "client"]
 }

@@ -63,7 +63,7 @@ This is a portfolio project. Prefer simple, readable code over clever code.
 ## Permission flow
 1. A requester asks for a dataset and gives a reason.
 2. The data owner approves or rejects. People cannot approve their own requests.
-3. On approval, save the decision, then grant SELECT in Unity Catalog. Track the grant as pending, granted or failed.
+3. On approval, save the decision, then grant SELECT in Unity Catalog. Track access separately from the decision: not started, granted, failed or revoked.
 4. If the grant fails, show it as failed and allow a retry. Never show access as active until the grant succeeds.
 5. Admins can revoke access.
 6. Every step writes an audit row: who, what, when, result.

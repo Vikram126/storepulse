@@ -4,6 +4,7 @@ A Databricks App powered by [AppKit](https://developers.databricks.com/docs/appk
 
 **Enabled plugins:**
 - **Genie** -- AI/BI Genie conversational interface for natural language data queries
+- **Lakebase** -- PostgreSQL database for users, roles, requests and the audit log. See [Database and API](../../docs/database-and-api.md)
 - **Server** -- Express HTTP server with static file serving and Vite dev mode
 
 Run the `pnpm` and `databricks` commands below from the repository root. `databricks.yml`, `app.yaml` and the lockfile are there, because Databricks installs and builds from the folder it uploads. The `.env` file stays in this folder.
