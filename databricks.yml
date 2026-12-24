@@ -26,9 +26,12 @@ resources:
       # Do not attach the agents as resources: that would give the app's own
       # service principal access to them.
       # catalog.tables:read lets the portal look up which tables the user can read.
+      # sql lets a data owner's approval run GRANT, and an admin's revoke run REVOKE, as that person.
+      # It is a broad scope: docs/database-and-api.md explains why it is needed and what limits it.
       user_api_scopes:
         - genie
         - catalog.tables:read
+        - sql
 
       # The app's own database: users, roles, requests and the audit log.
       # It holds no coffee chain data.

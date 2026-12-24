@@ -9,3 +9,7 @@ env:
   # Databricks fills this in from the database attached in databricks.yml.
   - name: LAKEBASE_ENDPOINT
     valueFrom: postgres
+  # Where grants and revokes run, as the signed-in user. Only a setting: do not attach the
+  # warehouse in databricks.yml, because that would give the app itself access to it.
+  - name: GRANT_WAREHOUSE_ID
+    value: 50c72b31afb9ea6f
