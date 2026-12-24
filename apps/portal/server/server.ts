@@ -4,7 +4,6 @@ import { findMissingDatasets } from './agent-access';
 import { addGraphqlRoute } from './graphql/route';
 import { guardedGenie, type FindMissing } from './guarded-genie';
 import { readWithRetry } from './query-with-retry';
-import { getSignedInEmail } from './signed-in-user';
 import { canRead } from './table-access';
 import { createStatementApi, runStatement } from './table-grants';
 import { createTransaction } from './transaction';
@@ -48,15 +47,6 @@ createApp({
     findMissing = (req, agentId) => findMissingDatasets(agentId, query, (fullName) => canReadTable(req, fullName));
 
     appkit.server.extend((app) => {
-      app.get('/api/me', (req, res) => {
-        const email = getSignedInEmail(req);
-        if (!email) {
-          res.status(401).json({ error: 'No signed-in user' });
-          return;
-        }
-        res.json({ email });
-      });
-
       addGraphqlRoute(app, {
         query,
         transaction,

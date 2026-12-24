@@ -1,70 +1,48 @@
 import { Button, StatusBadge, Table, type TableColumn } from '@storepulse/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadAccess, type AccessData, type AccessRequest } from './api.ts';
-import { RequestForm } from './RequestForm.tsx';
-import { RequestQueue } from './RequestQueue.tsx';
-import { describe } from './status.ts';
+import type { AccessRequest, Action, Role } from '../data/api.ts';
+import type { LoadedPages } from '../data/use-load.ts';
+import { RequestQueue } from '../requests/RequestQueue.tsx';
+import { describe } from '../requests/status.ts';
+import { DatasetLink, LoadMore, PageHeader, Time } from './parts.tsx';
+import { useResult } from './use-result.tsx';
 
 const MY_COLUMNS: TableColumn<AccessRequest>[] = [
-  { key: 'dataset', header: 'Dataset', render: (request) => request.datasetId },
+  { key: 'dataset', header: 'Dataset', render: (request) => <DatasetLink id={request.datasetId} /> },
   { key: 'reason', header: 'Reason', render: (request) => request.reason },
+  { key: 'asked', header: 'Asked', render: (request) => <Time value={request.createdAt} /> },
   { key: 'status', header: 'Status', render: (request) => <StatusBadge status={describe(request).status} /> },
   { key: 'meaning', header: 'What it means', render: (request) => describe(request).text },
 ];
 
-/** Two plain forms: ask for access, and decide on requests. Stage 6 turns these into full pages. */
-export function AccessPage() {
-  const [data, setData] = useState<AccessData>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const messageRef = useRef<HTMLParagraphElement>(null);
+interface RequestsPageProps extends LoadedPages<AccessRequest> {
+  /** Decides what to show. The server checks the role again for everything. */
+  roles: Role[];
+  onAct: (action: Action, id: string) => Promise<AccessRequest>;
+}
 
-  const load = useCallback(async () => {
-    try {
-      setData(await loadAccess());
-      setError('');
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not load requests.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  function refresh() {
-    setLoading(true);
-    void load();
-  }
-
-  function showResult(result: string) {
-    setMessage(result);
-    // The button that was used may now be gone, so move focus to the result.
-    messageRef.current?.focus();
-    void load();
-  }
-
-  const requests = data?.requests.items ?? [];
+export function RequestsPage({ data, loading, error, reload, loadMore, roles, onAct }: RequestsPageProps) {
+  const { result, show } = useResult();
+  const requests = data ?? [];
   const actionable = requests.filter((request) => request.allowedActions.length > 0);
   const mine = requests.filter((request) => request.isMine);
-  const decides = data?.me.roles.some((role) => role === 'data_owner' || role === 'admin');
+  const decides = roles.includes('data_owner') || roles.includes('admin');
+
+  function showResult(message: string) {
+    show(message);
+    reload();
+  }
 
   return (
-    <section aria-labelledby="access-title" className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="access-title">Access to datasets</h2>
-        <Button variant="secondary" loading={loading} onClick={refresh}>
+    <>
+      <PageHeader title="Requests">
+        <Button variant="secondary" loading={loading} onClick={reload}>
           Refresh
         </Button>
-      </div>
-      <p ref={messageRef} role="status" tabIndex={-1}>
-        {message}
-      </p>
-
-      {data?.me.roles.includes('requester') && <RequestForm datasets={data.datasets.items} onDone={showResult} />}
+      </PageHeader>
+      {result}
+      {decides && !error && (
+        <RequestQueue requests={actionable} loading={loading && !data} onAct={onAct} onDone={showResult} />
+      )}
       <Table
         caption="Your requests"
         columns={MY_COLUMNS}
@@ -72,11 +50,10 @@ export function AccessPage() {
         rowKey={(request) => request.id}
         loading={loading && !data}
         error={error}
-        onRetry={refresh}
+        onRetry={reload}
         emptyMessage="You have not asked for access to anything."
       />
-      {decides && !error && <RequestQueue requests={actionable} onDone={showResult} />}
-      {data?.requests.nextCursor && <p>Only the 50 newest requests are shown.</p>}
-    </section>
+      <LoadMore loading={loading} onClick={loadMore} />
+    </>
   );
 }

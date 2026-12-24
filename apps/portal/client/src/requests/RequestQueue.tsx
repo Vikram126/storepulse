@@ -1,6 +1,8 @@
 import { Button, Dialog, DialogClose, StatusBadge, Table, type TableColumn } from '@storepulse/ui';
 import { useState } from 'react';
-import { act, type AccessRequest, type Action } from './api.ts';
+import type { AccessRequest, Action } from '../data/api.ts';
+import { messageOf } from '../data/use-load.ts';
+import { Time } from '../pages/parts.tsx';
 import { describe, resultOf } from './status.ts';
 
 const LABELS: Record<Action, string> = {
@@ -12,28 +14,31 @@ const LABELS: Record<Action, string> = {
 
 interface RequestQueueProps {
   requests: AccessRequest[];
+  loading: boolean;
+  /** Rejects with a message to show if the action is refused. */
+  onAct: (action: Action, id: string) => Promise<AccessRequest>;
   /** Called with a message once an action ends, whether or not it worked. */
   onDone: (message: string) => void;
 }
 
 /** Requests that the signed-in person can act on. */
-export function RequestQueue({ requests, onDone }: RequestQueueProps) {
+export function RequestQueue({ requests, loading, onAct, onDone }: RequestQueueProps) {
   const [running, setRunning] = useState<string | null>(null);
 
   async function run(action: Action, request: AccessRequest) {
     if (running) return;
     setRunning(`${action} ${request.id}`);
     try {
-      onDone(resultOf(action, await act(action, request.id)));
+      onDone(resultOf(action, await onAct(action, request.id)));
     } catch (error) {
-      onDone(`Error: ${error instanceof Error ? error.message : 'Something went wrong.'}`);
+      onDone(`Error: ${messageOf(error)}`);
     } finally {
       setRunning(null);
     }
   }
 
   function renderAction(action: Action, request: AccessRequest) {
-    const loading = running === `${action} ${request.id}`;
+    const isRunning = running === `${action} ${request.id}`;
     // Screen readers hear which request each button is for.
     const name = `${LABELS[action]} ${request.requesterEmail}, ${request.datasetId}`;
     if (action !== 'revoke') {
@@ -41,7 +46,7 @@ export function RequestQueue({ requests, onDone }: RequestQueueProps) {
         <Button
           key={action}
           variant={action === 'reject' ? 'danger' : 'secondary'}
-          loading={loading}
+          loading={isRunning}
           aria-label={name}
           onClick={() => void run(action, request)}
         >
@@ -53,7 +58,7 @@ export function RequestQueue({ requests, onDone }: RequestQueueProps) {
       <Dialog
         key={action}
         trigger={
-          <Button variant="danger" loading={loading} aria-label={name}>
+          <Button variant="danger" loading={isRunning} aria-label={name}>
             {LABELS[action]}
           </Button>
         }
@@ -78,6 +83,7 @@ export function RequestQueue({ requests, onDone }: RequestQueueProps) {
     { key: 'person', header: 'Person', render: (request) => request.requesterEmail },
     { key: 'dataset', header: 'Dataset', render: (request) => request.datasetId },
     { key: 'reason', header: 'Reason', render: (request) => request.reason },
+    { key: 'asked', header: 'Asked', render: (request) => <Time value={request.createdAt} /> },
     {
       key: 'status',
       header: 'Status',
@@ -108,6 +114,7 @@ export function RequestQueue({ requests, onDone }: RequestQueueProps) {
       columns={columns}
       rows={requests}
       rowKey={(request) => request.id}
+      loading={loading}
       emptyMessage="Nothing is waiting for you."
     />
   );

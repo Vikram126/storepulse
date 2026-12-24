@@ -1,4 +1,19 @@
+export type Role = 'requester' | 'data_owner' | 'admin';
 export type Action = 'approve' | 'reject' | 'retryGrant' | 'revoke';
+
+export interface Account {
+  email: string;
+  roles: Role[];
+}
+
+export interface Dataset {
+  id: string;
+  fullName: string;
+  description: string;
+  classification: 'Internal' | 'Restricted';
+  ownerEmail: string;
+  hasAccess: boolean;
+}
 
 export interface AccessRequest {
   id: string;
@@ -7,6 +22,7 @@ export interface AccessRequest {
   datasetId: string;
   ownerEmail: string;
   reason: string;
+  createdAt: string;
   decision: 'pending' | 'approved' | 'rejected';
   recordedAccessState: 'not_started' | 'granted' | 'failed' | 'revoked';
   accessErrorCode: string | null;
@@ -15,14 +31,26 @@ export interface AccessRequest {
   allowedActions: Action[];
 }
 
-export interface AccessData {
-  me: { roles: string[] };
-  datasets: { items: { id: string; description: string }[] };
-  requests: { items: AccessRequest[]; nextCursor: string | null };
+export interface AuditEntry {
+  id: string;
+  occurredAt: string;
+  actorEmail: string;
+  action: 'request' | 'approve' | 'reject' | 'grant' | 'revoke';
+  result: 'started' | 'success' | 'failed';
+  requestId: string | null;
+  datasetId: string | null;
+  details: string | null;
 }
 
-const REQUEST_FIELDS = `id requesterEmail isMine datasetId ownerEmail reason decision recordedAccessState
-  accessErrorCode inProgress liveAccess allowedActions`;
+export interface Page<Item> {
+  items: Item[];
+  /** Null on the last page. */
+  nextCursor: string | null;
+}
+
+const DATASET_FIELDS = 'id fullName description classification ownerEmail hasAccess';
+const REQUEST_FIELDS = `id requesterEmail isMine datasetId ownerEmail reason createdAt decision
+  recordedAccessState accessErrorCode inProgress liveAccess allowedActions`;
 
 async function ask<Data>(query: string, variables = {}) {
   const response = await fetch('/api/graphql', {
@@ -36,12 +64,43 @@ async function ask<Data>(query: string, variables = {}) {
   return result.data;
 }
 
-export const loadAccess = () =>
-  ask<AccessData>(`{
-    me { roles }
-    datasets(first: 50) { items { id description } }
-    requests(first: 50) { nextCursor items { ${REQUEST_FIELDS} } }
-  }`);
+export const loadAccount = async () => (await ask<{ me: Account }>('{ me { email roles } }')).me;
+
+/** Loads every dataset, so that the catalog can search all of them. */
+export async function loadDatasets() {
+  const datasets: Dataset[] = [];
+  let after: string | null = null;
+  do {
+    const data: { datasets: Page<Dataset> } = await ask(
+      `query ($after: ID) { datasets(first: 50, after: $after) { nextCursor items { ${DATASET_FIELDS} } } }`,
+      { after }
+    );
+    datasets.push(...data.datasets.items);
+    after = data.datasets.nextCursor;
+  } while (after);
+  return datasets;
+}
+
+export const loadRequests = async (after?: string) =>
+  (
+    await ask<{ requests: Page<AccessRequest> }>(
+      `query ($after: ID) { requests(first: 50, after: $after) { nextCursor items { ${REQUEST_FIELDS} } } }`,
+      { after }
+    )
+  ).requests;
+
+export const loadAuditLog = async (after?: string) =>
+  (
+    await ask<{ auditLog: Page<AuditEntry> }>(
+      `query ($after: ID) {
+        auditLog(first: 50, after: $after) {
+          nextCursor
+          items { id occurredAt actorEmail action result requestId datasetId details }
+        }
+      }`,
+      { after }
+    )
+  ).auditLog;
 
 export const requestAccess = (datasetId: string, reason: string) =>
   ask(
