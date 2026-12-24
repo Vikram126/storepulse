@@ -1,3 +1,4 @@
+// Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactPlugin from 'eslint-plugin-react';

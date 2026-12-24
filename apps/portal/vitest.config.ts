@@ -1,3 +1,4 @@
+// Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 

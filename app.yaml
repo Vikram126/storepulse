@@ -1,3 +1,4 @@
+# Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 command: ['pnpm', 'run', 'start']
 # Agent IDs, copied from genie/agents.json. A test checks that they match.
 env:

@@ -1,3 +1,4 @@
+# Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 # The root package.json lists @types/express, tailwindcss and tw-animate-css because
 # AppKit uses them without declaring them. Without this, the build fails when
 # Databricks reuses packages from an earlier deploy. Keep the versions the same as

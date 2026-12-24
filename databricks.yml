@@ -1,3 +1,4 @@
+# Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 bundle:
   name: storepulse
 

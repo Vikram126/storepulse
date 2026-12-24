@@ -1,3 +1,4 @@
+// Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 import { createApp, getCallerContext, getExecutionContext, lakebase, server } from '@databricks/appkit';
 import type { Request } from 'express';
 import { findMissingDatasets } from './agent-access';

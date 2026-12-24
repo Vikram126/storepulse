@@ -1,3 +1,4 @@
+// Changed from the Databricks AppKit template (Apache-2.0). See NOTICE.
 import { Route, Routes } from 'react-router';
 import { loadAccount } from './api/queries.ts';
 import { useLoad } from './api/use-load.ts';

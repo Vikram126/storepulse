@@ -1,0 +1,36 @@
+StorePulse
+Copyright 2026 Sai Vikram Patnaik
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+------------------------------------------------------------------------
+
+This project started from the Databricks AppKit app template, version 0.84.0,
+and includes parts of it:
+
+  https://github.com/databricks/appkit/tree/v0.84.0/template
+
+The template is licensed under the Apache License, Version 2.0. Its notice says:
+
+  Copyright (2022) Databricks, Inc.
+
+  This Software includes software developed at Databricks
+  (https://www.databricks.com/) and its use is subject to the included
+  LICENSE file.
+
+Changes to the template's files
+
+  Files that were changed say so in a comment near the top. These were also
+  changed, but cannot hold a comment, or are written by a tool:
+
+    package.json (and the package.json files under apps/ and packages/)
+    pnpm-lock.yaml
+    apps/portal/appkit.plugins.json
+    apps/portal/tsconfig.server.json
+    apps/portal/client/public/site.webmanifest
+
+  The template's README and app icons were replaced with original ones.
+  Its example pages, routes and tests were removed.
+
+StorePulse is not affiliated with or endorsed by Databricks. Databricks and
+its product names are trademarks of Databricks, Inc.
