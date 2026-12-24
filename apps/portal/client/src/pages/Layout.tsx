@@ -49,9 +49,7 @@ export function Layout({ account, accountError, children }: LayoutProps) {
                   <NavLink
                     to={to}
                     end
-                    className={({ isActive }) =>
-                      `inline-block rounded-sm py-1 underline-offset-4 hover:underline ${isActive ? 'font-semibold underline' : ''} ${focusOutline}`
-                    }
+                    className={`inline-block rounded-sm py-1 underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline ${focusOutline}`}
                   >
                     {name}
                   </NavLink>
