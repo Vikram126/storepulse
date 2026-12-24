@@ -1,0 +1,8 @@
+command: ['pnpm', 'run', 'start']
+# Agent IDs, copied from genie/agents.json. A test checks that they match.
+env:
+  # Store Performance. AppKit requires this variable name.
+  - name: DATABRICKS_GENIE_SPACE_ID
+    value: 01f1ff2bf0201bedabe3fa55bb17c284
+  - name: LABOR_GENIE_SPACE_ID
+    value: 01f1ff2bf06f11b8898d5460d4ffeda9

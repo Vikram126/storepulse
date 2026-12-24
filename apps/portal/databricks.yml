@@ -1,0 +1,27 @@
+bundle:
+  name: storepulse
+
+resources:
+  apps:
+    app:
+      name: 'storepulse'
+      description: 'Data portal for a fictional coffee chain'
+      source_code_path: ./
+
+      # Start the app automatically on deploy.
+      lifecycle:
+        started: true
+
+      # Genie runs as the signed-in user, so the app asks for the genie scope.
+      # Do not attach the agents as resources: that would give the app's own
+      # service principal access to them.
+      user_api_scopes:
+        - genie
+
+targets:
+  default:
+    default: true
+    workspace:
+      host: https://dbc-3851e291-cf2b.cloud.databricks.com
+      # This folder is open to admins only.
+      root_path: /Workspace/StorePulse/.bundle/${bundle.name}/${bundle.target}
