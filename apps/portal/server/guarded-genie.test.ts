@@ -15,7 +15,7 @@ const ROUTES = [
 let db: PGlite;
 let app: Awaited<ReturnType<typeof startApp>>;
 let readable: string[];
-let log: ReturnType<typeof vi.spyOn>;
+let log: { mockRestore: () => void };
 const canReadTable = vi.fn((fullName: string) => Promise.resolve(readable.includes(fullName.split('.')[2])));
 const genieCalled = vi.fn();
 
