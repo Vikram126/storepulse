@@ -7,6 +7,6 @@
     "noEmit": true,
     "rootDir": "./"
   },
-  "include": ["db/**/*", "server/**/*", "shared/**/*", "config/**/*"],
+  "include": ["playwright.config.ts", "e2e/**/*", "db/**/*", "server/**/*", "shared/**/*", "config/**/*"],
   "exclude": ["node_modules", "dist", "client"]
 }

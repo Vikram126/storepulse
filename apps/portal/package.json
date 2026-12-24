@@ -12,6 +12,7 @@
     "typecheck": "tsc -b tsconfig.server.json && tsc -b tsconfig.client.json",
     "lint:ast-grep": "appkit lint",
     "test": "vitest run",
+    "test:e2e": "vite build --config client/vite.config.ts && playwright test",
     "clean": "rm -rf client/dist dist build node_modules",
     "prebuild": "pnpm run sync && appkit generate-types --wait",
     "predev": "pnpm run sync && pnpm run typegen",
@@ -49,7 +50,9 @@
   },
   "devDependencies": {
     "@ast-grep/napi": "0.37.0",
+    "@axe-core/playwright": "4.14.1",
     "@electric-sql/pglite": "0.6.4",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.1.17",
     "@tailwindcss/vite": "4.1.17",
     "@testing-library/dom": "10.4.1",

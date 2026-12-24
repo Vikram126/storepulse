@@ -92,7 +92,7 @@ export function RequestQueue({ requests, loading, onAct, onDone }: RequestQueueP
         return (
           <>
             <StatusBadge status={status} />
-            <p>{text}</p>
+            <p className="leading-normal">{text}</p>
           </>
         );
       },
