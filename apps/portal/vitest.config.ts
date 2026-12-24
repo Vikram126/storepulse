@@ -6,6 +6,8 @@ export default defineConfig({
     passWithNoTests: true,
     globals: true,
     environment: 'node',
+    // Load graphql once. Otherwise Vitest uses its .mjs files and graphql-http its .js files.
+    server: { deps: { inline: ['graphql', 'graphql-http'] } },
     exclude: ['**/node_modules/**', '**/dist/**', '**/.databricks/**'],
   },
   resolve: {

@@ -46,11 +46,12 @@ describe('deployment settings', () => {
     expect(appYaml).toContain(`name: LABOR_GENIE_SPACE_ID\n    value: ${ids['labor-and-staffing']}`);
   });
 
-  test('asks for the genie scope and attaches no resources to the app', () => {
+  test('asks for only two scopes, and attaches only the database to the app', () => {
     const bundle = readFromRepo('databricks.yml').replace(/\r\n/g, '\n');
 
-    expect(bundle).toContain('user_api_scopes:\n        - genie\n');
+    expect(bundle).toContain('user_api_scopes:\n        - genie\n        - catalog.tables:read\n\n');
     // An attached agent or table would give the app's service principal access to it.
     expect(bundle).not.toMatch(/genie_space:|uc_securable:|sql_warehouse:/);
+    expect(bundle.match(/- name: /g)).toHaveLength(1);
   });
 });
