@@ -1,4 +1,5 @@
 import { GenieChat } from '@databricks/appkit-ui/react';
+import { FormField } from '@storepulse/ui';
 import { useEffect, useState } from 'react';
 
 // Each alias must match one in server/server.ts.
@@ -41,16 +42,17 @@ export default function App() {
     <main className="mx-auto max-w-4xl space-y-4 p-4">
       <h1>StorePulse</h1>
       <p role="status">{userText}</p>
-      <div>
-        <label htmlFor="agent">Agent: </label>
-        <select id="agent" className="border" value={agent} onChange={(event) => changeAgent(event.target.value)}>
-          {AGENTS.map(({ alias, name }) => (
-            <option key={alias} value={alias}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <FormField label="Agent">
+        {(control) => (
+          <select {...control} value={agent} onChange={(event) => changeAgent(event.target.value)}>
+            {AGENTS.map(({ alias, name }) => (
+              <option key={alias} value={alias}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
+      </FormField>
       {/* GenieChat needs a fixed height. The key starts a new chat when the agent changes. */}
       <div style={{ height: 600 }}>
         <GenieChat key={agent} alias={agent} />

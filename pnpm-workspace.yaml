@@ -1,5 +1,10 @@
+# The root package.json lists @types/express, tailwindcss and tw-animate-css because
+# AppKit uses them without declaring them. Without this, the build fails when
+# Databricks reuses packages from an earlier deploy. Keep the versions the same as
+# in apps/portal/package.json.
 packages:
-  - '.'
+  - 'apps/*'
+  - 'packages/*'
 
 overrides:
   vite: npm:rolldown-vite@7.1.14

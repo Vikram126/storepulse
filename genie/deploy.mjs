@@ -74,7 +74,7 @@ function callGenie(args, body, folder) {
   const result = spawnSync(
     'databricks',
     ['genie', ...args, '--json', `@${bodyFile}`, '--output', 'json', '--profile', PROFILE],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);

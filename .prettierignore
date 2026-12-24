@@ -34,3 +34,9 @@ pnpm-lock.yaml
 
 # Vendor
 vendor
+
+# Written by hand
+*.md
+
+# Written by AppKit
+apps/portal/appkit.plugins.json

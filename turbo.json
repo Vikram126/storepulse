@@ -1,0 +1,19 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": ["DATABRICKS_*"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "client/dist/**"]
+    },
+    "typecheck": {},
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/app.yaml",
+        "$TURBO_ROOT$/databricks.yml",
+        "$TURBO_ROOT$/genie/agents.json"
+      ]
+    }
+  }
+}

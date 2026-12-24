@@ -14,7 +14,10 @@ function readStatements(file) {
     ? [...text.matchAll(/```sql\n(.*?)```/gs)].map((match) => match[1]).join('\n')
     : text;
   // A statement ends with a semicolon at the end of a line.
-  return sql.split(/;[ \t]*$/m).map((part) => part.trim()).filter(Boolean);
+  return sql
+    .split(/;[ \t]*$/m)
+    .map((part) => part.trim())
+    .filter(Boolean);
 }
 
 function runStatement(sql, folder) {
@@ -24,7 +27,7 @@ function runStatement(sql, folder) {
   const result = spawnSync(
     'databricks',
     ['experimental', 'aitools', 'tools', 'query', '--file', sqlFile, '--output', 'json', '--profile', PROFILE],
-    { encoding: 'utf8' },
+    { encoding: 'utf8' }
   );
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);
