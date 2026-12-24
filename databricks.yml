@@ -7,7 +7,6 @@ sync:
   # The running app does not need these.
   exclude:
     - CLAUDE.md
-    - apps/portal/db/**
     - data/**
     - docs/**
     - genie/**
