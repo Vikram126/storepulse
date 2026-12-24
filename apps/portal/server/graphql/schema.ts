@@ -7,6 +7,8 @@ export const schema = buildSchema(`
     agents(first: Int = 20, after: ID): AgentPage!
     "Your own requests. Data owners also see requests for their datasets, and admins see all."
     requests(first: Int = 20, after: ID): RequestPage!
+    "Requests by the week they were made, oldest first, and what was decided. Data owners see their datasets, and admins see all."
+    requestCounts(weeks: Int = 8): [WeekCount!]!
     "Admins only."
     auditLog(first: Int = 20, after: ID): AuditPage!
   }
@@ -90,6 +92,15 @@ export const schema = buildSchema(`
     liveAccess: LiveAccess
     "What you can do with this request now. The server checks again when you do it."
     allowedActions: [RequestAction!]!
+  }
+
+  "Weeks start on Monday, in UTC. A week with no requests has zeros."
+  type WeekCount {
+    "For example 2026-12-21."
+    weekStart: String!
+    pending: Int!
+    approved: Int!
+    rejected: Int!
   }
 
   type AuditEntry {

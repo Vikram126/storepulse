@@ -1,6 +1,7 @@
 import { requireRole, type Context, type Role } from './context';
 import { accessActions } from './access-actions';
-import { checkPage, toPage, type PageArgs } from './limits';
+import { PublicError } from './errors';
+import { checkPage, MAX_WEEKS, toPage, type PageArgs } from './limits';
 import { readRequests, toRequest } from './request-rows';
 
 const ANY_ROLE: Role[] = ['requester', 'data_owner', 'admin'];
@@ -88,6 +89,27 @@ async function requests(args: PageArgs, context: Context) {
   return { ...page, items: page.items.map((row) => toRequest(row, context, roles)) };
 }
 
+async function requestCounts({ weeks }: { weeks: number }, context: Context) {
+  const roles = await requireRole(context, ['data_owner', 'admin']);
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > MAX_WEEKS) {
+    throw new PublicError('BAD_INPUT', `"weeks" must be between 1 and ${MAX_WEEKS}.`);
+  }
+  // Starts from a list of weeks, so that a week with no requests is still there.
+  const { rows } = await context.query(
+    `SELECT to_char(w.start, 'YYYY-MM-DD') AS "weekStart",
+       count(r.id) FILTER (WHERE r.decision = 'pending')::int AS pending,
+       count(r.id) FILTER (WHERE r.decision = 'approved')::int AS approved,
+       count(r.id) FILTER (WHERE r.decision = 'rejected')::int AS rejected
+     FROM (SELECT date_trunc('week', now() AT TIME ZONE 'UTC') - n * interval '1 week' AS start
+           FROM generate_series(0, $1::int - 1) AS n) w
+     LEFT JOIN (portal.requests r JOIN portal.datasets d ON d.id = r.dataset_id AND ($2 OR d.owner_id = $3))
+       ON date_trunc('week', r.created_at AT TIME ZONE 'UTC') = w.start
+     GROUP BY w.start ORDER BY w.start`,
+    [weeks, roles.includes('admin'), context.user.id]
+  );
+  return rows;
+}
+
 async function auditLog(args: PageArgs, context: Context) {
   await requireRole(context, ['admin']);
   const { first, after } = checkPage(args, 'number');
@@ -103,4 +125,4 @@ async function auditLog(args: PageArgs, context: Context) {
   return { ...page, items: page.items.map((row) => ({ ...row, occurredAt: toTime(row.occurredAt) })) };
 }
 
-export const resolvers = { me, datasets, agents, requests, auditLog, ...accessActions };
+export const resolvers = { me, datasets, agents, requests, requestCounts, auditLog, ...accessActions };

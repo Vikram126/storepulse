@@ -43,6 +43,7 @@ const QUERIES = {
   datasets: '{ datasets { items { id ownerEmail hasAccess } } }',
   agents: '{ agents { items { id canUse missingDatasets { id } } } }',
   requests: '{ requests { items { reason } } }',
+  requestCounts: '{ requestCounts(weeks: 1) { pending approved rejected } }',
   auditLog: '{ auditLog { items { actorEmail action result } } }',
 };
 
@@ -81,6 +82,13 @@ describe('every query with every role', () => {
     expect((await ask(caller, QUERIES.requests)).data).toEqual({ requests: { items } });
   });
 
+  test.each<[Caller, string, object]>([
+    ['owner', 'their datasets only', { pending: 2, approved: 0, rejected: 0 }],
+    ['admin', 'all datasets', { pending: 3, approved: 1, rejected: 0 }],
+  ])('requestCounts: %s sees %s', async (caller, _description, week) => {
+    expect((await ask(caller, QUERIES.requestCounts)).data).toEqual({ requestCounts: [week] });
+  });
+
   test('auditLog: admin sees every row, newest first', async () => {
     expect((await ask('admin', QUERIES.auditLog)).data).toEqual({
       auditLog: {
@@ -95,10 +103,13 @@ describe('every query with every role', () => {
   test.each<[keyof typeof QUERIES, Caller]>([
     ['auditLog', 'requester'],
     ['auditLog', 'owner'],
-    ...(['datasets', 'agents', 'requests', 'auditLog'] as const).flatMap((query): [typeof query, Caller][] => [
-      [query, 'noRole'],
-      [query, 'unknown'],
-    ]),
+    ['requestCounts', 'requester'],
+    ...(['datasets', 'agents', 'requests', 'requestCounts', 'auditLog'] as const).flatMap(
+      (query): [typeof query, Caller][] => [
+        [query, 'noRole'],
+        [query, 'unknown'],
+      ]
+    ),
   ])('%s: refused for %s', async (query, caller) => {
     const result = await ask(caller, QUERIES[query]);
     expect(code(result)).toBe('FORBIDDEN');
@@ -177,6 +188,31 @@ describe('live access', () => {
     expect(result.data).toBeNull();
     expect(code(result)).toBe('INTERNAL');
     log.mockRestore();
+  });
+});
+
+describe('request counts', () => {
+  test('puts each request in its own week, and keeps the empty weeks', async () => {
+    const thisWeek = `date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`;
+    await db.exec(`RESET ROLE;
+      INSERT INTO portal.requests (requester_id, dataset_id, reason, decision, decided_by, decided_at, created_at) VALUES
+        ('5', 'sales', 'old', 'rejected', '2', now(), ${thisWeek} - interval '1 second'),
+        ('5', 'sales', 'old', 'rejected', '2', now(), ${thisWeek} - interval '3 weeks'),
+        ('5', 'sales', 'old', 'rejected', '2', now(), ${thisWeek} - interval '3 weeks 1 second');
+      SET ROLE portal_app;`);
+    try {
+      const { data } = await ask('admin', '{ requestCounts(weeks: 4) { weekStart pending approved rejected } }');
+      const weeks = data?.requestCounts as unknown as { weekStart: string; rejected: number; pending: number }[];
+      expect(weeks.map((week) => week.rejected)).toEqual([1, 0, 1, 0]);
+      expect(weeks.map((week) => week.pending)).toEqual([0, 0, 0, 3]);
+      for (const { weekStart } of weeks) expect(new Date(weekStart).getUTCDay()).toBe(1); // Monday
+    } finally {
+      await db.exec(`RESET ROLE; DELETE FROM portal.requests WHERE reason = 'old'; SET ROLE portal_app;`);
+    }
+  });
+
+  test.each([0, -1, 27])('refuses %s weeks', async (weeks) => {
+    expect(code(await ask('admin', `{ requestCounts(weeks: ${weeks}) { pending } }`))).toBe('BAD_INPUT');
   });
 });
 
