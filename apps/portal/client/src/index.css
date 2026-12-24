@@ -3,6 +3,21 @@
 /* Generate the Tailwind classes that the shared components use. */
 @source "../../../../packages/ui/src";
 
+/* The colors of the requests chart: close to the status badges' colors, but checked for
+   contrast and for people who are color-blind. */
+:root {
+  --requests-pending: #b87900;
+  --requests-approved: #00856b;
+  --requests-rejected: #e0302f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --requests-pending: #d28e05;
+    --requests-approved: #00b294;
+    --requests-rejected: #e5484d;
+  }
+}
+
 :root {
   /* --radius: 0.625rem;
   --background: oklch(1 0 0);

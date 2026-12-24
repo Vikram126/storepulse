@@ -2,12 +2,29 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe as group, expect, test, vi } from 'vitest';
 import { expectNoAxeProblems } from '../../../../packages/ui/test/axe.ts';
 import App from './App.tsx';
-import type { AccessRequest, AuditEntry, Dataset, Role } from './api/queries.ts';
+import type { AccessRequest, Agent, AuditEntry, Dataset, Role, WeekCount } from './api/queries.ts';
 import { describe } from './requests/status.ts';
+
+// Genie itself is not tested here: only what the page does around it.
+const genie = vi.hoisted(() => ({ ask: vi.fn<(question: string) => string>(), opened: vi.fn() }));
+vi.mock('@databricks/appkit-ui/react', () => ({
+  useGenieChat({ alias }: { alias: string }) {
+    const [messages, setMessages] = useState<string[]>([]);
+    const [error, setError] = useState<string | null>(null);
+    useState(() => void genie.opened(alias));
+    const sendMessage = (question: string) => {
+      setMessages([...messages, question]);
+      setError(genie.ask(question) || null);
+    };
+    return { messages, status: error ? 'error' : 'idle', error, sendMessage, reset: () => setMessages([]) };
+  },
+  GenieChatMessageList: ({ messages }: { messages: string[] }) => <p>{messages.join()}</p>,
+}));
 
 const dataset = (id: string, parts: Partial<Dataset> = {}): Dataset => ({
   id,
@@ -45,6 +62,25 @@ const ENTRY: AuditEntry = {
   details: 'NOT_ALLOWED',
 };
 
+const STORES: Agent = {
+  id: 'store-performance',
+  name: 'Store Performance',
+  description: 'Sales and stock',
+  canUse: true,
+  missingDatasets: [],
+};
+const LABOR: Agent = {
+  id: 'labor-and-staffing',
+  name: 'Labor and Staffing',
+  description: 'Hours and staff',
+  canUse: false,
+  missingDatasets: [{ id: 'sales' }, { id: 'shifts' }],
+};
+const WEEKS: WeekCount[] = [
+  { weekStart: '2026-12-14', pending: 0, approved: 0, rejected: 0 },
+  { weekStart: '2026-12-21', pending: 1, approved: 3, rejected: 2 },
+];
+
 interface Answer {
   data?: object;
   errors?: { message: string }[];
@@ -53,6 +89,8 @@ const refusal = (message: string): Answer => ({ errors: [{ message }] });
 
 let roles: Role[];
 let datasets: Dataset[];
+let agents: Agent[];
+let weeks: WeekCount[];
 /** What the server answers, by the name of the query or change. */
 let answers: Record<string, (variables: { after?: string }) => Answer | Promise<Answer>>;
 let requests: AccessRequest[];
@@ -66,10 +104,16 @@ beforeEach(() => {
     dataset('shifts', { classification: 'Restricted' }),
     dataset('stores', { hasAccess: true }),
   ];
+  agents = [LABOR, STORES];
+  weeks = WEEKS;
+  genie.ask.mockReset().mockReturnValue('');
+  genie.opened.mockReset();
   answers = {
     me: () => ({ data: { me: { email: 'me@example.com', roles } } }),
     datasets: () => ({ data: { datasets: { items: datasets, nextCursor: null } } }),
     requests: () => ({ data: { requests: { items: requests, nextCursor: null } } }),
+    agents: () => ({ data: { agents: { items: agents, nextCursor: null } } }),
+    requestCounts: () => ({ data: { requestCounts: weeks } }),
     auditLog: () => ({ data: { auditLog: { items: [ENTRY], nextCursor: null } } }),
     requestAccess: () => ({ data: { requestAccess: { id: '8' } } }),
   };
@@ -101,6 +145,7 @@ group('navigation', () => {
     ['/datasets/shifts', 'shifts'],
     ['/requests', 'Requests'],
     ['/audit', 'Audit log'],
+    ['/chat', 'Chat'],
     ['/nothing/here', 'Page not found'],
   ])('%s opens directly', async (address, heading) => {
     open(address);
@@ -289,6 +334,132 @@ group('request queue', () => {
   });
 });
 
+group('requests by week', () => {
+  test('the table has the same numbers as the chart', async () => {
+    open('/requests');
+    const row = await within(await table('Requests by week and decision')).findByRole('row', { name: /Dec 21|21 Dec/ });
+    expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(['1', '3', '2', '6']);
+    // The picture is hidden from screen readers, so nothing is read out twice.
+    expect(screen.getByTestId('requests-chart')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('says so when there were no requests, and draws no chart', async () => {
+    weeks = WEEKS.slice(0, 1);
+    open('/requests');
+    expect(await screen.findByText('No requests in the last 1 weeks.')).toBeVisible();
+    expect(screen.queryByTestId('requests-chart')).not.toBeInTheDocument();
+  });
+
+  test('is not asked for by someone who only requests', async () => {
+    roles = ['requester'];
+    answers.requestCounts = vi.fn(answers.requestCounts);
+    open('/requests');
+    await screen.findByText('Signed in as me@example.com');
+    await screen.findByText('You have not asked for access to anything.');
+    expect(screen.queryByText('Requests by week')).not.toBeInTheDocument();
+    expect(answers.requestCounts).not.toHaveBeenCalled();
+  });
+
+  test('can be tried again after an error, while the requests still show', async () => {
+    answers.requestCounts = () => refusal('Could not count');
+    open('/requests');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not count');
+    expect(screen.getByText('You have not asked for access to anything.')).toBeVisible();
+    answers.requestCounts = () => ({ data: { requestCounts: WEEKS } });
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId('requests-chart')).toBeInTheDocument();
+  });
+});
+
+group('chat', () => {
+  const question = () => screen.findByLabelText('Your question');
+
+  test('opens the agent I can use, and names what is missing for the other', async () => {
+    open('/chat');
+    expect(await question()).toBeVisible();
+    expect(genie.opened.mock.calls).toEqual([['store-performance']]);
+    const labor = within(screen.getByRole('heading', { name: 'Labor and Staffing' }).closest('li')!);
+    expect(labor.queryByRole('button')).not.toBeInTheDocument();
+    const links = labor.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]);
+    expect(links).toEqual([
+      ['sales', '/datasets/sales'],
+      ['shifts', '/datasets/shifts'],
+    ]);
+  });
+
+  test.each(['/chat', '/chat?agent=store-performance'])('%s does not open Genie without access', async (address) => {
+    agents = [LABOR, { ...STORES, canUse: false, missingDatasets: [{ id: 'inventory' }] }];
+    open(address);
+    expect(await screen.findByRole('link', { name: 'inventory' })).toBeVisible();
+    expect(screen.queryByLabelText('Your question')).not.toBeInTheDocument();
+    expect(genie.opened).not.toHaveBeenCalled();
+  });
+
+  test('a question can be sent with the keyboard, but not an empty one', async () => {
+    const user = userEvent.setup();
+    open('/chat');
+    (await question()).focus();
+    await user.keyboard('{Enter}');
+    expect(genie.ask).not.toHaveBeenCalled();
+    await user.keyboard('How many stores?{Enter}');
+    expect(genie.ask).toHaveBeenCalledWith('How many stores?');
+    expect(screen.getByRole('log')).toHaveTextContent('How many stores?');
+    expect(await question()).toHaveValue('');
+  });
+
+  test('names the missing dataset when access was lost before a question', async () => {
+    open('/chat');
+    const box = await question();
+    agents = [LABOR, { ...STORES, canUse: false, missingDatasets: [{ id: 'inventory' }] }];
+    genie.ask.mockReturnValue('HTTP 403');
+    await userEvent.type(box, 'How many?{Enter}');
+    expect(await screen.findByRole('link', { name: 'inventory' })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('You can’t use Store Performance now.');
+    expect(screen.queryByLabelText('Your question')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('HTTP');
+  });
+
+  test('says to try again when the question failed for another reason', async () => {
+    genie.ask.mockReturnValue('HTTP 503');
+    open('/chat');
+    await userEvent.type(await question(), 'How many?{Enter}');
+    expect(await screen.findByText('Error: The agent did not answer. Try again in a moment.')).toBeVisible();
+    expect(document.body).not.toHaveTextContent('HTTP');
+  });
+
+  test("shows Genie's own error", async () => {
+    genie.ask.mockReturnValue('Genie request failed');
+    open('/chat');
+    await userEvent.type(await question(), 'How many?{Enter}');
+    expect(await screen.findByText('Error: Genie request failed')).toBeVisible();
+  });
+
+  test('checks access again when the person returns to the tab', async () => {
+    agents = [LABOR];
+    open('/chat');
+    await screen.findByRole('link', { name: 'shifts' });
+    agents = [{ ...LABOR, canUse: true, missingDatasets: [] }];
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await question()).toBeVisible();
+  });
+
+  test('starts a new chat when the agent changes', async () => {
+    agents = [{ ...LABOR, canUse: true, missingDatasets: [] }, STORES];
+    open('/chat?agent=store-performance');
+    await userEvent.type(await question(), 'How many?{Enter}');
+    await userEvent.click(screen.getByRole('button', { name: 'Chat with Labor and Staffing' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Labor and Staffing' })).toBeVisible();
+    expect(screen.queryByText('How many?')).not.toBeInTheDocument();
+    expect(genie.opened.mock.calls).toEqual([['store-performance'], ['labor-and-staffing']]);
+  });
+
+  test('has an empty state', async () => {
+    agents = [];
+    open('/chat');
+    expect(await screen.findByText('There are no agents yet.')).toBeVisible();
+  });
+});
+
 group('audit log', () => {
   test('shows who did what, and the result', async () => {
     open('/audit');
@@ -318,12 +489,15 @@ group('every page', () => {
     ['/datasets/sales', 'datasets', 'Description'],
     ['/requests', 'requests', 'You have not asked for access to anything.'],
     ['/audit', 'auditLog', 'Grant access'],
+    ['/chat', 'agents', 'Your question'],
   ];
 
   test.each(PAGES)('%s shows that it is loading', async (address, query) => {
     answers[query] = () => new Promise(() => {});
     open(address);
-    expect((await screen.findAllByText('Loading...')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/^(Loading|Checking which agents you can use)\.\.\.$/)).length).toBeGreaterThan(
+      0
+    );
   });
 
   test.each(PAGES)('%s can be tried again after an error', async (address, query, loaded) => {
