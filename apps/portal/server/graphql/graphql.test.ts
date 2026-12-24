@@ -1,29 +1,11 @@
 import type { PGlite } from '@electric-sql/pglite';
-import express from 'express';
-import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { addTestData, createTestDatabase } from '../../db/test-database';
-import { addGraphqlRoute } from './route';
-
-const CALLERS = {
-  requester: { id: '1', email: 'requester@example.com' },
-  owner: { id: '2', email: 'owner@example.com' },
-  admin: { id: '3', email: 'admin@example.com' },
-  noRole: { id: '4', email: 'no-role@example.com' },
-  unknown: { id: '99', email: 'unknown@example.com' }, // Signed in, but not in the portal's database.
-};
-type Caller = keyof typeof CALLERS | 'signedOut';
-
-interface Result {
-  // Tests check the exact shape, so a loose type is enough here.
-  data?: Record<string, never> | null;
-  errors?: { message: string; extensions?: { code?: string } }[];
-}
+import { CALLERS, code, startTestServer, type Caller } from './test-server';
 
 let db: PGlite;
-let server: Server;
-let url: string;
+let server: Awaited<ReturnType<typeof startTestServer>>;
+const ask: (typeof server)['ask'] = (...args) => server.ask(...args);
 let readableTables: string[];
 const canReadTable = vi.fn((_req: unknown, fullName: string) =>
   Promise.resolve(readableTables.includes(fullName.split('.')[2]))
@@ -43,13 +25,7 @@ beforeAll(async () => {
     SET ROLE portal_app; -- From here on, use the same permissions as the live app.
   `);
 
-  const app = express();
-  app.use(express.json());
-  addGraphqlRoute(app, { query: (sql, values) => db.query(sql, values), canReadTable });
-  server = await new Promise((resolve) => {
-    const listening = app.listen(0, () => resolve(listening));
-  });
-  url = `http://localhost:${(server.address() as AddressInfo).port}/api/graphql`;
+  server = await startTestServer(db, { canReadTable });
 });
 
 afterAll(async () => {
@@ -61,22 +37,6 @@ beforeEach(() => {
   readableTables = [];
   canReadTable.mockClear();
 });
-
-async function ask(caller: Caller, query: string, variables = {}) {
-  const user = caller === 'signedOut' ? undefined : CALLERS[caller];
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(user && { 'x-forwarded-user': `${user.id}@123`, 'x-forwarded-email': user.email }),
-    },
-    // A caller who lies in the body must gain nothing.
-    body: JSON.stringify({ query, variables, user: CALLERS.admin, email: CALLERS.admin.email }),
-  });
-  return { status: response.status, ...((await response.json()) as Result) };
-}
-
-const code = (result: Result) => result.errors?.[0].extensions?.code;
 
 const QUERIES = {
   me: '{ me { id email roles } }',
@@ -266,10 +226,6 @@ describe('limits and errors', () => {
   test('a very long query is refused', async () => {
     const aliases = Array.from({ length: 200 }, (_, index) => `a${index}: me { id }`).join(' ');
     expect((await ask('admin', `{ ${aliases} }`)).errors?.[0].message).toContain('500 tokens');
-  });
-
-  test('changes are not possible yet', async () => {
-    expect((await ask('admin', 'mutation { approve }')).errors).toBeDefined();
   });
 
   test('an unexpected error shows only a reference number, which is also in the server log', async () => {

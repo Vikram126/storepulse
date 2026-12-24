@@ -1,7 +1,7 @@
 -- Up Migration
 
 -- Permissions are granted to this role. The app's own login is added to it by
--- db/grant-app.mjs, so no workspace-specific ID is needed here.
+-- db/grant-app.ts, so no workspace-specific ID is needed here.
 CREATE ROLE portal_app NOLOGIN;
 GRANT USAGE ON SCHEMA portal TO portal_app;
 

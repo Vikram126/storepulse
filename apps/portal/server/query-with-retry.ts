@@ -2,7 +2,7 @@ export type Query = (sql: string, values?: unknown[]) => Promise<{ rows: Record<
 
 const RETRY_CODES = ['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE', '57P01', '57P03', '08006', '08001'];
 
-function isConnectionError(error: unknown) {
+export function isConnectionError(error: unknown) {
   if (!(error instanceof Error)) return false;
   const code = 'code' in error ? String(error.code) : '';
   return (

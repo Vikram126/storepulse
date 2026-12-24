@@ -298,3 +298,72 @@ Every new question was answered or refused according to the second user's own ta
 | Remove app access | Still open after 3 minutes 23 seconds, refused by 4 minutes 43 seconds |
 
 The first three are upper limits: the change may have worked sooner.
+
+## Stage 5: an approver without the rights in Databricks
+
+Tested on the deployed app on 2026-12-24 (UTC). Being a dataset's owner in the portal must not be enough to give anyone access. Only Unity Catalog decides that.
+
+The second user was made the owner of `shifts` in the portal. In Databricks the table still belonged to the owner. The owner then requested `shifts`, and the second user approved it. This was done twice, with different rights in Databricks.
+
+| | Case 1: no rights at all | Case 2: can open the catalog |
+|---|---|---|
+| Second user's rights | None on the catalog, schema or tables | `USE CATALOG` and `USE SCHEMA`. None on the tables |
+| Portal request | 1 | 3 |
+| Approved (UTC) | 03:27:51 | 04:18:15 |
+| Decision in the portal | Approved | Approved |
+| Access in the portal | Failed, `NOT_ALLOWED` | Failed, `NOT_ALLOWED` |
+| Grants on the four tables afterwards | None | None |
+| Query ID | `01f1ff4a-0034-10a2-abeb-a3e01f4bb8a8` | `01f1ff51-0a49-1235-a590-3dbd32768fcb` |
+| `user_id` and `executed_as_user_id` | Second user, `73900736043763` | Second user, `73900736043763` |
+
+**Databricks' reasons**, from the query history:
+
+> Case 1: PERMISSION_DENIED: Principal '<second user>' does not have USE CATALOG on Catalog 'storepulse'.
+
+> Case 2: PERMISSION_DENIED: Principal '<second user>' does not have MANAGE on Table 'storepulse.storepulse.shifts'.
+
+Case 1 was stopped at the catalog, so it says nothing about the table. Case 2 is the more realistic one, and shows that opening the catalog is not enough: the approver must own the table or have MANAGE on it.
+
+**Audit log**, the same for both cases apart from the request:
+
+| Action | Who | Result |
+|---|---|---|
+| `request` | Owner | `success` |
+| `approve` | Second user | `success` |
+| `grant` | Second user | `failed`, `NOT_ALLOWED: PERMISSION_DENIED` |
+
+**What the second user saw:** "Access may not be working. The person who tried does not have the right to change access to this table in Databricks."
+
+**Result:** pass. In both cases the decision was saved, no access was given, and the statement ran as the approver, not the app.
+
+### Retry and revoke
+
+The same requests were used to test the other actions. The owner ran all of these, and has the rights because they own the tables.
+
+| Action | Request | Time (UTC) | Read back from Databricks |
+|---|---|---|---|
+| Approve a request from the second user | 2 | 03:41:51 | `SELECT` on `shifts` for the second user |
+| Revoke it | 2 | 04:05:14 | No grants on `shifts` |
+| Retry the failed grant from case 1 | 1 | 04:10:51 | `SELECT` on `shifts` for the owner |
+| Revoke it | 1 | 04:12:09 | No grants on `shifts` |
+| Revoke the failed grant from case 2, to close it | 3 | 04:20:55 | No grants on `shifts` |
+
+The retry shows that a failed grant can be completed by someone with the rights. It does not show that the grant is what gave access, because the owner could already read the table.
+
+### Not tested yet
+
+These are covered by automated tests, but have not been shown on the deployed app:
+
+- The second user getting access to a whole agent through the portal, and an answer from it.
+- The portal blocking a new question, or an old chat, when the person can't read all of the agent's tables.
+- Two people acting on the same request at the same moment.
+
+### Undo and final check
+
+Between 04:22:49 and 04:22:53 UTC, `shifts` was returned to the owner in the portal, and the second user's data owner role, `USE CATALOG`, `USE SCHEMA` and app access were removed.
+
+**Read back at 04:22:53:** the second user has no access to the app, either agent, or the catalog, schema and four tables, directly or through a group. No other user or group has a grant on the data. All three requests are recorded as revoked.
+
+App access can take a few minutes to stop working, as round 7 of Stage 3 showed. This time nobody tried to open the app afterwards.
+
+Three things stay on purpose: the second user's account, their requester role in the portal, which gives no access to data, and the test requests with their audit rows.

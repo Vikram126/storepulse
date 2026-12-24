@@ -1,4 +1,11 @@
-import { GraphQLError, Kind, type SelectionSetNode, type ValidationContext, type ValidationRule } from 'graphql';
+import {
+  GraphQLError,
+  Kind,
+  OperationTypeNode,
+  type SelectionSetNode,
+  type ValidationContext,
+  type ValidationRule,
+} from 'graphql';
 import { PublicError } from './errors';
 
 export const MAX_DEPTH = 5;
@@ -28,6 +35,15 @@ export const depthLimit: ValidationRule = (context: ValidationContext) => {
     },
   };
 };
+
+/** One change per call. Each one can start the warehouse, so a single call must not start fifty. */
+export const oneMutation: ValidationRule = (context: ValidationContext) => ({
+  OperationDefinition({ operation, selectionSet: { selections } }) {
+    if (operation === OperationTypeNode.MUTATION && (selections.length !== 1 || selections[0].kind !== Kind.FIELD)) {
+      context.reportError(new GraphQLError('Send one change at a time.'));
+    }
+  },
+});
 
 export interface PageArgs {
   first: number;

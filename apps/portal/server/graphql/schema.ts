@@ -11,12 +11,37 @@ export const schema = buildSchema(`
     auditLog(first: Int = 20, after: ID): AuditPage!
   }
 
+  "Send one per call. Grants and revokes run in Unity Catalog as you."
+  type Mutation {
+    "Requesters only."
+    requestAccess(datasetId: ID!, reason: String!): Request!
+    "The dataset's owner or an admin, but never the person who asked. Approving also grants access."
+    approve(id: ID!): Request!
+    reject(id: ID!): Request!
+    "The dataset's owner or an admin. For an approved request whose grant failed or never ran."
+    retryGrant(id: ID!): Request!
+    "Admins only."
+    revoke(id: ID!): Request!
+  }
+
   enum Role { requester data_owner admin }
   enum Classification { Internal Restricted }
   enum Decision { pending approved rejected }
   enum AccessState { not_started granted failed revoked }
   enum AuditAction { request approve reject grant revoke }
-  enum AuditResult { success failed }
+  enum AuditResult { started success failed }
+  enum RequestAction { approve reject retryGrant revoke }
+
+  enum LiveAccess {
+    "Unity Catalog confirms that you can read the dataset."
+    working
+    "Granted in the last few minutes, and not working yet."
+    settling
+    "Granted a while ago, and still not working. Contact the dataset's owner."
+    not_working
+    "Unity Catalog could not be checked."
+    unknown
+  }
 
   type Me {
     id: ID!
@@ -47,16 +72,24 @@ export const schema = buildSchema(`
   type Request {
     id: ID!
     requesterEmail: String!
+    isMine: Boolean!
     datasetId: ID!
+    ownerEmail: String!
     reason: String!
     createdAt: String!
     decision: Decision!
     decidedByEmail: String
     decidedAt: String
-    "What the portal last did. It does not prove access: use Dataset.hasAccess for that."
+    "What the portal last did. It does not prove access: use liveAccess for that."
     recordedAccessState: AccessState!
     "Set when the last grant or revoke failed."
     accessErrorCode: String
+    "Whether a grant or revoke is running. Nothing else can be done until it ends."
+    inProgress: Boolean!
+    "Checked in Unity Catalog, and only for your own requests recorded as granted. Otherwise null."
+    liveAccess: LiveAccess
+    "What you can do with this request now. The server checks again when you do it."
+    allowedActions: [RequestAction!]!
   }
 
   type AuditEntry {
