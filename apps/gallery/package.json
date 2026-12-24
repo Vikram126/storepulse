@@ -2,6 +2,7 @@
   "name": "@storepulse/gallery",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "description": "Static site that shows every shared component and its states",
   "scripts": {

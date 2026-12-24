@@ -26,7 +26,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "Unlicensed",
+  "license": "Apache-2.0",
   "description": "Data portal for a fictional coffee chain",
   "dependencies": {
     "@databricks/appkit": "0.84.0",

@@ -1,6 +1,7 @@
 {
   "name": "storepulse",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Data portal for a fictional coffee chain",
   "packageManager": "pnpm@11.0.8",
   "scripts": {
