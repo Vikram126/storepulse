@@ -46,12 +46,10 @@ There are two agents, because Genie requires access to every table attached to a
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   person([Person]) -->|Databricks sign-in| pages
 
-  subgraph app [Databricks App]
-    pages[React pages] -->|GraphQL and chat| server[AppKit server<br/>checks the role]
-  end
+  pages[Databricks App<br/>React pages] -->|GraphQL and chat| server[Databricks App<br/>AppKit server, checks the role]
 
   server -->|as the app| db[(Lakebase PostgreSQL<br/>requests, roles, audit log)]
   server -->|as the signed-in person<br/>check, grant, revoke| uc[Unity Catalog<br/>permissions on four tables]
