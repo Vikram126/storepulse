@@ -1,6 +1,7 @@
 import { GenieChat } from '@databricks/appkit-ui/react';
 import { FormField } from '@storepulse/ui';
 import { useEffect, useState } from 'react';
+import { AccessPage } from './access/AccessPage.tsx';
 
 // Each alias must match one in server/server.ts.
 const AGENTS = [
@@ -57,6 +58,7 @@ export default function App() {
       <div style={{ height: 600 }}>
         <GenieChat key={agent} alias={agent} />
       </div>
+      <AccessPage />
     </main>
   );
 }
