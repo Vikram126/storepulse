@@ -20,6 +20,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Test output
+test-results
+playwright-report
+
 # Coverage
 coverage
 
