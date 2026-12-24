@@ -120,7 +120,8 @@ A grant can take a few minutes to work. Until Unity Catalog confirms that the pe
 - The table and the person come from the database, never from the browser. Names must match a strict pattern and are then quoted.
 - No route accepts SQL, and the role is checked before anything runs.
 - Tokens are not saved or logged. With no token it refuses, and never falls back to the app's own identity.
-- The app itself has no rights to the tables, the agents or the warehouse. The warehouse ID is a plain setting in `app.yaml`, and the warehouse is not attached to the app.
+- The app itself has no rights to the tables or the agents, so it could not grant access or read the data even by mistake.
+- The warehouse ID is a plain setting in `app.yaml`, and the warehouse is not attached to the app. The app could still start this warehouse, because Databricks puts every app in the workspace's built-in `users` group, which can use it by default. This was already so before this release, and the code never does it.
 
 ## Genie
 
@@ -146,7 +147,7 @@ The check is inside the Genie plugin (`apps/portal/server/guarded-genie.ts`). Ap
 Do these in order, from the repository root. The database changes can stay. One thing stops working: the previous version's `auditLog` query fails on pages that include a retry or a revoke, because it does not know the "started" result. The rows themselves are safe.
 
 1. Get the previous version: `git switch --detach c18ff8a`. Its `databricks.yml` does not ask for the `sql` scope.
-2. Deploy it: `databricks bundle deploy --profile storepulse`, then `databricks bundle run app --profile storepulse`.
+2. Deploy it: `databricks bundle deploy --profile storepulse`. This also restarts the app.
 3. Check the scopes: `databricks apps get storepulse --profile storepulse`. `user_api_scopes` must list only `genie` and `catalog.tables:read`. If `sql` is still there, remove it in the app's settings under user authorization.
 4. Return to your branch: `git switch -`.
 
