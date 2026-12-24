@@ -13,3 +13,6 @@ env:
   # warehouse in databricks.yml, because that would give the app itself access to it.
   - name: GRANT_WAREHOUSE_ID
     value: 50c72b31afb9ea6f
+  # Turns off AppKit's development tunnel, which is on by default in a deployed app. Nothing here uses it.
+  - name: DISABLE_REMOTE_SERVING
+    value: 'true'

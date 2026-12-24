@@ -67,6 +67,29 @@ describe('deployment settings', () => {
     }
   });
 
+  test('the development tunnel is turned off', () => {
+    const appYaml = readFromRepo('app.yaml').replace(/\r\n/g, '\n');
+    expect(appYaml).toContain("name: DISABLE_REMOTE_SERVING\n    value: 'true'");
+  });
+
+  // If AppKit renames the setting, the "true" case fails.
+  test.each([
+    { setting: 'true', opens: false },
+    { setting: 'false', opens: true },
+  ])('with DISABLE_REMOTE_SERVING=$setting, the tunnel opens: $opens', async ({ setting, opens }) => {
+    const app = await createTestApp({
+      plugins: [],
+      env: { DISABLE_REMOTE_SERVING: setting, DATABRICKS_CLIENT_SECRET: 'not-a-real-secret' },
+      nodeEnv: 'production',
+    });
+    try {
+      const res = await app.get('/?dev', { headers: { 'x-forwarded-email': 'someone@example.com' } });
+      expect((res.headers.get('set-cookie') ?? '').includes('dev-tunnel-id')).toBe(opens);
+    } finally {
+      await app.close();
+    }
+  });
+
   test('the warehouse is only a setting that AppKit does not use as the app', () => {
     const appYaml = readFromRepo('app.yaml').replace(/\r\n/g, '\n');
     expect(appYaml).toMatch(/name: GRANT_WAREHOUSE_ID\n {4}value: [0-9a-f]{16}\n/);
