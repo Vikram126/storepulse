@@ -1,20 +1,12 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalPassThroughEnv": [
-    "DATABRICKS_*"
-  ],
+  "globalPassThroughEnv": ["DATABRICKS_*"],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**",
-        "client/dist/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "client/dist/**"]
     },
     "typecheck": {},
-    "lint": {},
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",

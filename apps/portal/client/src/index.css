@@ -1,4 +1,4 @@
-@import "@databricks/appkit-ui/styles.css";
+@import '@databricks/appkit-ui/styles.css';
 
 /* Generate the Tailwind classes that the shared components use. */
 @source "../../../../packages/ui/src";

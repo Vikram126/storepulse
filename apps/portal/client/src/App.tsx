@@ -44,7 +44,7 @@ export default function App() {
       <p role="status">{userText}</p>
       <FormField label="Agent">
         {(control) => (
-          <select {...control} className="border" value={agent} onChange={(event) => changeAgent(event.target.value)}>
+          <select {...control} value={agent} onChange={(event) => changeAgent(event.target.value)}>
             {AGENTS.map(({ alias, name }) => (
               <option key={alias} value={alias}>
                 {name}
