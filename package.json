@@ -1,0 +1,17 @@
+{
+  "name": "storepulse",
+  "private": true,
+  "description": "Data portal for a fictional coffee chain",
+  "packageManager": "pnpm@11.0.8",
+  "scripts": {
+    "build": "turbo run build --filter=@storepulse/portal",
+    "start": "pnpm --filter @storepulse/portal run start",
+    "dev": "pnpm --filter @storepulse/portal run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "2.11.17"
+  }
+}

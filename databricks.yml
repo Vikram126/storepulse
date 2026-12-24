@@ -1,6 +1,16 @@
 bundle:
   name: storepulse
 
+# Databricks uploads this folder, then installs and builds from its top level.
+# This file is at the repo root so that packages/ui is uploaded with the portal.
+sync:
+  # The running app does not need these.
+  exclude:
+    - CLAUDE.md
+    - data/**
+    - docs/**
+    - genie/**
+
 resources:
   apps:
     app:

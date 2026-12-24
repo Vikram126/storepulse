@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { getSignedInEmail } from './signed-in-user';
 
-const readFromApp = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const readFromRepo = (file: string) => readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8');
 
 describe('signed-in user', () => {
   const requestWith = (headers: Record<string, string>) => ({
@@ -39,15 +39,15 @@ describe('Genie', () => {
 
 describe('deployment settings', () => {
   test('agent IDs match genie/agents.json', () => {
-    const ids = JSON.parse(readFromApp('../../genie/agents.json')) as Record<string, string>;
-    const appYaml = readFromApp('app.yaml').replace(/\r\n/g, '\n');
+    const ids = JSON.parse(readFromRepo('genie/agents.json')) as Record<string, string>;
+    const appYaml = readFromRepo('app.yaml').replace(/\r\n/g, '\n');
 
     expect(appYaml).toContain(`name: DATABRICKS_GENIE_SPACE_ID\n    value: ${ids['store-performance']}`);
     expect(appYaml).toContain(`name: LABOR_GENIE_SPACE_ID\n    value: ${ids['labor-and-staffing']}`);
   });
 
   test('asks for the genie scope and attaches no resources to the app', () => {
-    const bundle = readFromApp('databricks.yml').replace(/\r\n/g, '\n');
+    const bundle = readFromRepo('databricks.yml').replace(/\r\n/g, '\n');
 
     expect(bundle).toContain('user_api_scopes:\n        - genie\n');
     // An attached agent or table would give the app's service principal access to it.
