@@ -12,3 +12,6 @@ dist/
 .databricks/
 .claude/settings.local.json
 *.log
+
+# Private notes, never committed
+.local/
