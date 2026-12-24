@@ -1,5 +1,7 @@
 import { requireRole, type Context, type Role } from './context';
+import { accessActions } from './access-actions';
 import { checkPage, toPage, type PageArgs } from './limits';
+import { readRequests, toRequest } from './request-rows';
 
 const ANY_ROLE: Role[] = ['requester', 'data_owner', 'admin'];
 
@@ -75,26 +77,15 @@ async function agents(args: PageArgs, context: Context) {
 async function requests(args: PageArgs, context: Context) {
   const roles = await requireRole(context, ANY_ROLE);
   const { first, after } = checkPage(args, 'number');
-  const { rows } = await context.query(
-    `SELECT r.id, u.email AS "requesterEmail", r.dataset_id AS "datasetId", r.reason, r.created_at AS "createdAt",
-       r.decision, decider.email AS "decidedByEmail", r.decided_at AS "decidedAt",
-       r.access_state AS "recordedAccessState", r.access_error_code AS "accessErrorCode"
-     FROM portal.requests r
-     JOIN portal.users u ON u.id = r.requester_id
-     JOIN portal.datasets d ON d.id = r.dataset_id
-     LEFT JOIN portal.users decider ON decider.id = r.decided_by
-     WHERE (r.requester_id = $1 OR ($2 AND d.owner_id = $1) OR $3)
+  const rows = await readRequests(
+    context.query,
+    `WHERE (r.requester_id = $1 OR ($2 AND d.owner_id = $1) OR $3)
        AND ($4::bigint IS NULL OR r.id < $4)
      ORDER BY r.id DESC LIMIT $5`,
     [context.user.id, roles.includes('data_owner'), roles.includes('admin'), after, first + 1]
   );
-  const page = toPage(rows as { id: unknown; createdAt: unknown; decidedAt: unknown }[], first);
-  const items = page.items.map((row) => ({
-    ...row,
-    createdAt: toTime(row.createdAt),
-    decidedAt: toTime(row.decidedAt),
-  }));
-  return { ...page, items };
+  const page = toPage(rows, first);
+  return { ...page, items: page.items.map((row) => toRequest(row, context, roles)) };
 }
 
 async function auditLog(args: PageArgs, context: Context) {
@@ -112,4 +103,4 @@ async function auditLog(args: PageArgs, context: Context) {
   return { ...page, items: page.items.map((row) => ({ ...row, occurredAt: toTime(row.occurredAt) })) };
 }
 
-export const resolvers = { me, datasets, agents, requests, auditLog };
+export const resolvers = { me, datasets, agents, requests, auditLog, ...accessActions };

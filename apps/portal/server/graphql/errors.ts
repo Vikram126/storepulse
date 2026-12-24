@@ -3,7 +3,7 @@ import { GraphQLError } from 'graphql';
 
 /** An error whose message is safe to show to the user. */
 export class PublicError extends Error {
-  readonly code: 'FORBIDDEN' | 'BAD_INPUT';
+  readonly code: 'FORBIDDEN' | 'BAD_INPUT' | 'CONFLICT';
 
   constructor(code: PublicError['code'], message: string) {
     super(message);

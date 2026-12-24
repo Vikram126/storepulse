@@ -29,6 +29,15 @@ export const depthLimit: ValidationRule = (context: ValidationContext) => {
   };
 };
 
+/** One change per call. Each one can start the warehouse, so a single call must not start fifty. */
+export const oneMutation: ValidationRule = (context: ValidationContext) => ({
+  OperationDefinition({ operation, selectionSet: { selections } }) {
+    if (operation === 'mutation' && (selections.length !== 1 || selections[0].kind !== Kind.FIELD)) {
+      context.reportError(new GraphQLError('Send one change at a time.'));
+    }
+  },
+});
+
 export interface PageArgs {
   first: number;
   after?: string | null;
