@@ -24,6 +24,12 @@ export interface TableProps<Row> {
   emptyMessage?: string;
 }
 
+// On phones each row becomes a stack of labeled lines. Changing how a table is displayed can make
+// browsers forget that it is a table, so every part below also states its role.
+// The label is only for the eye (the empty text after "/"). Screen readers use the column header.
+const cellClasses =
+  "px-3 py-2 max-sm:block max-sm:px-0 max-sm:py-1 max-sm:break-words max-sm:before:block max-sm:before:text-xs max-sm:before:font-medium max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)_/_'']";
+
 export function Table<Row>({
   caption,
   columns,
@@ -35,7 +41,7 @@ export function Table<Row>({
   emptyMessage = 'Nothing to show yet.',
 }: TableProps<Row>) {
   const captionId = useId();
-  const alignment = (column: TableColumn<Row>) => (column.align === 'right' ? 'text-right' : 'text-left');
+  const alignment = (column: TableColumn<Row>) => (column.align === 'right' ? 'sm:text-right' : 'text-left');
 
   function message() {
     if (loading) return <p role="status">Loading...</p>;
@@ -67,36 +73,52 @@ export function Table<Row>({
       tabIndex={0}
       className={`overflow-x-auto rounded-md ${focusOutline}`}
     >
-      <table className="w-full border-collapse text-sm" aria-busy={loading}>
-        <caption id={captionId} className="pb-2 text-left font-medium">
+      <table role="table" className="w-full border-collapse text-sm max-sm:block" aria-busy={loading}>
+        <caption id={captionId} className="pb-2 text-left font-medium max-sm:block">
           {caption}
         </caption>
-        <thead>
-          <tr className="border-b">
+        <thead role="rowgroup" className="max-sm:sr-only">
+          <tr role="row" className="border-b">
             {columns.map((column) => (
-              <th key={column.key} scope="col" className={`px-3 py-2 font-medium ${alignment(column)}`}>
+              <th
+                key={column.key}
+                role="columnheader"
+                scope="col"
+                className={`px-3 py-2 font-medium ${alignment(column)}`}
+              >
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="max-sm:block">
           {currentMessage ? (
-            <tr>
-              <td colSpan={columns.length} className="px-3 py-6 text-center">
+            <tr role="row" className="max-sm:block">
+              <td role="cell" colSpan={columns.length} className="px-3 py-6 text-center max-sm:block">
                 {currentMessage}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b">
+              <tr key={rowKey(row)} role="row" className="border-b max-sm:block max-sm:py-2">
                 {columns.map((column, index) =>
                   index === 0 ? (
-                    <th key={column.key} scope="row" className={`px-3 py-2 font-normal ${alignment(column)}`}>
+                    <th
+                      key={column.key}
+                      role="rowheader"
+                      scope="row"
+                      data-label={column.header}
+                      className={`font-normal ${cellClasses} ${alignment(column)}`}
+                    >
                       {column.render(row)}
                     </th>
                   ) : (
-                    <td key={column.key} className={`px-3 py-2 ${alignment(column)}`}>
+                    <td
+                      key={column.key}
+                      role="cell"
+                      data-label={column.header}
+                      className={`${cellClasses} ${alignment(column)}`}
+                    >
                       {column.render(row)}
                     </td>
                   )

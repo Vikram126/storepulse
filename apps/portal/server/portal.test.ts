@@ -1,5 +1,5 @@
 import { createTestApp } from '@databricks/appkit/testing';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { guardedGenie } from './guarded-genie';
 import { getSignedInEmail } from './signed-in-user';
@@ -53,6 +53,18 @@ describe('deployment settings', () => {
     // An attached agent or table would give the app's service principal access to it.
     expect(bundle).not.toMatch(/genie_space:|uc_securable:|sql_warehouse:/);
     expect(bundle.match(/- name: /g)).toHaveLength(1);
+  });
+
+  // Databricks skips a folder with one of these names at any depth. The build then fails only there.
+  test('no source folder has a name that is left out of the upload', () => {
+    const bundle = readFromRepo('databricks.yml');
+    const skipped = [...bundle.matchAll(/^ {4}- ([\w-]+)\/\*\*/gm)].map((match) => match[1]);
+    expect(skipped).toEqual(['data', 'docs', 'genie']);
+
+    for (const source of ['apps/portal/client/src', 'apps/portal/server', 'apps/portal/db', 'packages/ui/src']) {
+      const paths = readdirSync(new URL(`../../../${source}`, import.meta.url), { recursive: true, encoding: 'utf8' });
+      expect(paths.flatMap((path) => path.split(/[\\/]/)).filter((name) => skipped.includes(name))).toEqual([]);
+    }
   });
 
   test('the warehouse is only a setting that AppKit does not use as the app', () => {

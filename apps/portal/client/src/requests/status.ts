@@ -1,5 +1,5 @@
 import type { Status } from '@storepulse/ui';
-import type { AccessRequest, Action } from './api.ts';
+import type { AccessRequest, Action } from '../api/queries.ts';
 
 const PROBLEMS: Record<string, string> = {
   NOT_ALLOWED: 'The person who tried does not have the right to change access to this table in Databricks.',

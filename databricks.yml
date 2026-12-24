@@ -5,8 +5,11 @@ bundle:
 # This file is at the repo root so that packages/ui is uploaded with the portal.
 sync:
   # The running app does not need these.
+  # A name without a path, such as data/**, skips every folder with that name, however deep.
   exclude:
     - CLAUDE.md
+    - apps/portal/e2e/**
+    - apps/portal/playwright.config.ts
     - data/**
     - docs/**
     - genie/**

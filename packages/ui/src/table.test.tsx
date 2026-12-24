@@ -28,6 +28,21 @@ test('has a name, column headers and row headers', () => {
   expect(screen.getByRole('cell', { name: '7' })).toBeInTheDocument();
 });
 
+// On phones the rows are stacked with CSS, and browsers can then drop a table's built-in meaning.
+// jsdom has no layout, so check the written roles here. The portal's e2e tests check a real browser.
+test('states its roles, so it is still a table when the rows are stacked', () => {
+  const { container } = render(<Table {...props} />);
+
+  const roles = (selector: string) =>
+    [...container.querySelectorAll(selector)].map((element) => element.getAttribute('role'));
+  expect(roles('table')).toEqual(['table']);
+  expect(roles('thead, tbody')).toEqual(['rowgroup', 'rowgroup']);
+  expect(roles('tr')).toEqual(['row', 'row', 'row']);
+  expect(roles('thead th')).toEqual(['columnheader', 'columnheader']);
+  expect(roles('tbody th')).toEqual(['rowheader', 'rowheader']);
+  expect(roles('td')).toEqual(['cell', 'cell']);
+});
+
 test('can be focused, so it can be scrolled with the keyboard', async () => {
   const user = userEvent.setup();
   render(<Table {...props} />);

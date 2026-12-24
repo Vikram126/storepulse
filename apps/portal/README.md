@@ -124,6 +124,8 @@ pnpm run format
 pnpm run format:fix
 ```
 
+Checking the pages in a real browser, with stand-ins for Databricks, is described in [Pages](../../docs/pages.md).
+
 ## Deployment with Databricks Asset Bundles
 
 ### 1. Configure Bundle
