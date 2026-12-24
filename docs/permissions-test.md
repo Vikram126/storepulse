@@ -392,7 +392,7 @@ The question needs only `stores` and `sales`, so the last two rows show that the
 
 - The saved chat was opened by its API address, not through the chat page. The page loads old chats from that same address.
 - An earlier try at the last two steps did not count. It was made from the owner's account and opened a different chat.
-- The chat page shows only "HTTP 403" when it is blocked. It should name the missing tables.
+- At the time of this test, the chat page showed only "HTTP 403" when it was blocked. Stage 6 changed it to name the missing datasets.
 
 ### Final undo
 

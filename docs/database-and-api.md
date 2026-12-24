@@ -69,6 +69,7 @@ The audit log is in the same database as the requests, so a change and its audit
 | `datasets` | All | All | All | Refused | Refused |
 | `agents` | All | All | All | Refused | Refused |
 | `requests` | Own | Own, and those for their datasets | All | Refused | Refused |
+| `requestCounts` | Refused | Those for their datasets | All | Refused | Refused |
 | `auditLog` | Refused | Refused | All | Refused | Refused |
 
 | Mutation | Requester | Data owner | Admin | No role | Not signed in |
@@ -82,7 +83,7 @@ The audit log is in the same database as the requests, so a change and its audit
 - An admin can revoke any approved request, even if its grant failed. Otherwise it would stay open and block a new one.
 - Each call can make one change.
 - The user comes from the headers Databricks adds after sign-in, never from the request body.
-- Queries can be 5 levels deep. Pages hold 20 items by default and 50 at most.
+- Queries can be 5 levels deep. Pages hold 20 items by default and 50 at most. `requestCounts` covers 8 weeks by default and 26 at most.
 - An unexpected error shows a reference number. The details are only in the server log.
 - If Unity Catalog cannot be checked, the API returns an error. It does not guess.
 
