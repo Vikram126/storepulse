@@ -141,6 +141,7 @@ The check is inside the Genie plugin (`apps/portal/server/guarded-genie.ts`). Ap
 - **Other people's access:** the portal can check live access only for the person signed in. For anyone else it shows its own record.
 - **Testing two people at once:** the tests prove that only one action wins, but the test database has a single connection, so they do not prove it under truly parallel use. That part relies on PostgreSQL's row locks.
 - **Local development:** approving a request runs a real GRANT as you.
+- **Dependencies:** some packages have published security advisories without a safe update. [Dependency advisories](dependency-advisories.md) lists them.
 - **Idle database:** Lakebase stops when idle, so the first query after a break can be slow. Connecting is tried up to three times.
 
 ## Undo this release
