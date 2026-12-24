@@ -32,7 +32,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 22 # The version Databricks Apps uses.
           cache: pnpm
 
       - name: Install
@@ -51,7 +51,7 @@ jobs:
         run: pnpm test
 
       # AppKit's type generation runs first. It only contacts Databricks when a
-      # warehouse ID is set, and none is set here.
+      # warehouse or a model serving endpoint is set, and this project sets neither.
       - name: Build the portal
         run: pnpm build
 
