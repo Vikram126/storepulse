@@ -346,5 +346,24 @@ The same requests were used to test the other actions. The owner ran all of thes
 | Revoke it | 2 | 04:05:14 | No grants on `shifts` |
 | Retry the failed grant from case 1 | 1 | 04:10:51 | `SELECT` on `shifts` for the owner |
 | Revoke it | 1 | 04:12:09 | No grants on `shifts` |
+| Revoke the failed grant from case 2, to close it | 3 | 04:20:55 | No grants on `shifts` |
 
 The retry shows that a failed grant can be completed by someone with the rights. It does not show that the grant is what gave access, because the owner could already read the table.
+
+### Not tested yet
+
+These are covered by automated tests, but have not been shown on the deployed app:
+
+- The second user getting access to a whole agent through the portal, and an answer from it.
+- The portal blocking a new question, or an old chat, when the person can't read all of the agent's tables.
+- Two people acting on the same request at the same moment.
+
+### Undo and final check
+
+Between 04:22:49 and 04:22:53 UTC, `shifts` was returned to the owner in the portal, and the second user's data owner role, `USE CATALOG`, `USE SCHEMA` and app access were removed.
+
+**Read back at 04:22:53:** the second user has no access to the app, either agent, or the catalog, schema and four tables, directly or through a group. No other user or group has a grant on the data. All three requests are recorded as revoked.
+
+App access can take a few minutes to stop working, as round 7 of Stage 3 showed. This time nobody tried to open the app afterwards.
+
+Three things stay on purpose: the second user's account, their requester role in the portal, which gives no access to data, and the test requests with their audit rows.
