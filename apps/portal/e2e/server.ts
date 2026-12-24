@@ -6,15 +6,17 @@ import { findMissingDatasets } from '../server/agent-access';
 import { addGraphqlRoute } from '../server/graphql/route';
 import { guardedGenie } from '../server/guarded-genie';
 import { getSignedInUser } from '../server/signed-in-user';
+import { startFakeGenie } from './fake-genie';
 import { PORT } from './people';
 
 /**
  * The built portal, run locally with nothing from Databricks. It proves nothing about live permissions.
  *
  * Real: the pages, AppKit's web server, the GraphQL API, and the database rules (in a PostgreSQL in memory).
- * Stand-ins: Unity Catalog, which is the list of tables below, and sign-in, which is the headers
- * that Databricks would add. Tests send those headers themselves.
+ * Stand-ins: Unity Catalog, which is the list of tables below; Genie, which is fake-genie.ts; and
+ * sign-in, which is the headers that Databricks would add. Tests send those headers themselves.
  */
+startFakeGenie();
 const db = await createTestDatabase();
 await addTestData(db);
 await addRequests();
@@ -53,6 +55,10 @@ async function addRequests() {
       ('5', 'stores', 'Plan a new route', 'approved', '2', now(), 'failed', 'NOT_ALLOWED'),
       ('5', 'inventory', 'Check for shortages', 'rejected', '2', now(), 'not_started', NULL),
       ('5', 'sales', 'Compare two regions', 'pending', NULL, NULL, 'not_started', NULL);
+    INSERT INTO portal.requests
+      (requester_id, dataset_id, reason, decision, decided_by, decided_at, created_at)
+      SELECT '5', 'sales', 'Older request', 'rejected', '2', now(), now() - n * interval '5 days'
+      FROM generate_series(2, 10) AS n;
     INSERT INTO portal.audit_log (actor_id, actor_email, action, result, request_id, dataset_id, details) VALUES
       ('1', 'requester@example.com', 'request', 'success', 1, 'sales', NULL),
       ('2', 'owner@example.com', 'approve', 'success', 1, 'sales', NULL),

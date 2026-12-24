@@ -1,4 +1,6 @@
 export const PORT = 8123;
+/** Where the stand-in for Genie listens. */
+export const GENIE_PORT = 8124;
 
 /** The headers Databricks adds after sign-in. The people are in db/test-database.ts. */
 const signedInAs = (id: string, email: string) => ({

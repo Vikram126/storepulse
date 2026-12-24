@@ -16,6 +16,8 @@ const PAGES = [
   ['/audit', 'admin', 'Audit log', 'NOT_ALLOWED'],
   ['/audit', 'requester', 'Audit log', 'You do not have permission to do this.'],
   ['/chat', 'admin', 'Chat', 'Start a conversation'],
+  ['/chat', 'noRole', 'Chat', 'You do not have permission to do this.'],
+  ['/chat?agent=labor-and-staffing', 'requester', 'Chat', 'You can’t use Labor and Staffing now.'],
   ['/', 'noRole', 'Data catalog', 'Ask an admin to add you'],
   ['/nothing/here', 'requester', 'Page not found', 'There is no page at this address.'],
 ] as const;
@@ -98,5 +100,19 @@ test('the pages can be reached with only the keyboard', async ({ browser }) => {
   await expect(page.getByRole('link', { name: 'shifts' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'shifts' })).toBeFocused();
+  await context.close();
+});
+
+test('pointing at any week in the chart shows its numbers and still fits on a phone', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: SIZES.phone, extraHTTPHeaders: PEOPLE.admin });
+  const page = await context.newPage();
+  await page.goto('/requests');
+  const weeks = page.getByTestId('requests-chart').locator('.group');
+  await expect(weeks).toHaveCount(8);
+  for (const week of await weeks.all()) {
+    await week.hover();
+    await expect(week.getByText('Week of')).toBeVisible();
+    expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(SIZES.phone.width);
+  }
   await context.close();
 });
