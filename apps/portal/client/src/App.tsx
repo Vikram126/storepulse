@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
-import { loadAccount } from './data/api.ts';
-import { useLoad } from './data/use-load.ts';
+import { loadAccount } from './api/queries.ts';
+import { useLoad } from './api/use-load.ts';
 import { Layout } from './pages/Layout.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { AuditRoute } from './routes/AuditRoute.tsx';

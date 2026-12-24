@@ -1,7 +1,7 @@
 import { Button, Dialog, DialogClose, StatusBadge, Table, type TableColumn } from '@storepulse/ui';
 import { useState } from 'react';
-import type { AccessRequest, Action } from '../data/api.ts';
-import { messageOf } from '../data/use-load.ts';
+import type { AccessRequest, Action } from '../api/queries.ts';
+import { messageOf } from '../api/use-load.ts';
 import { Time } from '../pages/parts.tsx';
 import { describe, resultOf } from './status.ts';
 

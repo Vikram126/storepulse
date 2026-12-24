@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Page } from './api.ts';
+import type { Page } from './queries.ts';
 
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong.');
 

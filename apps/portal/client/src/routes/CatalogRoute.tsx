@@ -1,5 +1,5 @@
-import { loadDatasets } from '../data/api.ts';
-import { useLoad } from '../data/use-load.ts';
+import { loadDatasets } from '../api/queries.ts';
+import { useLoad } from '../api/use-load.ts';
 import { CatalogPage } from '../pages/CatalogPage.tsx';
 
 export function CatalogRoute() {

@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe as group, expect, test, vi } from 'vitest';
 import { expectNoAxeProblems } from '../../../../packages/ui/test/axe.ts';
 import App from './App.tsx';
-import type { AccessRequest, AuditEntry, Dataset, Role } from './data/api.ts';
+import type { AccessRequest, AuditEntry, Dataset, Role } from './api/queries.ts';
 import { describe } from './requests/status.ts';
 
 const dataset = (id: string, parts: Partial<Dataset> = {}): Dataset => ({

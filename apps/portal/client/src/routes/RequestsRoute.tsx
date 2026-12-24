@@ -1,5 +1,5 @@
-import { act, loadRequests, type Account } from '../data/api.ts';
-import { usePages } from '../data/use-load.ts';
+import { act, loadRequests, type Account } from '../api/queries.ts';
+import { usePages } from '../api/use-load.ts';
 import { RequestsPage } from '../pages/RequestsPage.tsx';
 
 export function RequestsRoute({ account }: { account?: Account }) {

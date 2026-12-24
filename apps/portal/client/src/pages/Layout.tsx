@@ -1,7 +1,7 @@
 import { focusOutline } from '@storepulse/ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import type { Account } from '../data/api.ts';
+import type { Account } from '../api/queries.ts';
 
 interface LayoutProps {
   /** Undefined while loading, or if it could not be loaded. */

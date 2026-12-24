@@ -20,7 +20,7 @@ In `apps/portal/client/src`:
 | `pages` | Lays out what it is given: data, loading, error, and functions to call. It never contacts the server |
 | `routes` | Loads the data for each page from the API |
 | `requests` | The request form, the queue, and the wording for each status |
-| `data` | The API calls |
+| `api` | The API calls. Not named `data`, because `databricks.yml` skips every folder with that name |
 
 A public demo could show the same pages with sample data by replacing `routes` and leaving `pages` as it is. The chat is not split yet.
 

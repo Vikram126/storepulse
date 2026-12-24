@@ -1,6 +1,6 @@
 import { Button, StatusBadge, Table, type TableColumn } from '@storepulse/ui';
-import type { AccessRequest, Action, Role } from '../data/api.ts';
-import type { LoadedPages } from '../data/use-load.ts';
+import type { AccessRequest, Action, Role } from '../api/queries.ts';
+import type { LoadedPages } from '../api/use-load.ts';
 import { RequestQueue } from '../requests/RequestQueue.tsx';
 import { describe } from '../requests/status.ts';
 import { DatasetLink, LoadMore, PageHeader, Time } from './parts.tsx';

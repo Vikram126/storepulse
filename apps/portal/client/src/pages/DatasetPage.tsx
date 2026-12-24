@@ -1,7 +1,7 @@
 import { StatusBadge } from '@storepulse/ui';
 import { Link } from 'react-router';
-import type { AccessRequest, Dataset } from '../data/api.ts';
-import type { Loaded } from '../data/use-load.ts';
+import type { AccessRequest, Dataset } from '../api/queries.ts';
+import type { Loaded } from '../api/use-load.ts';
 import { RequestForm } from '../requests/RequestForm.tsx';
 import { describe } from '../requests/status.ts';
 import { ErrorMessage, linkClasses, PageHeader } from './parts.tsx';

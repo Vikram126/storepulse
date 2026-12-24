@@ -1,7 +1,7 @@
 import { FormField, Table, type TableColumn } from '@storepulse/ui';
 import { useState } from 'react';
-import type { Dataset } from '../data/api.ts';
-import type { Loaded } from '../data/use-load.ts';
+import type { Dataset } from '../api/queries.ts';
+import type { Loaded } from '../api/use-load.ts';
 import { DatasetLink, PageHeader } from './parts.tsx';
 
 const COLUMNS: TableColumn<Dataset>[] = [

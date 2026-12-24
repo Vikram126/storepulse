@@ -1,6 +1,6 @@
 import { Table, type TableColumn } from '@storepulse/ui';
-import type { AuditEntry } from '../data/api.ts';
-import type { LoadedPages } from '../data/use-load.ts';
+import type { AuditEntry } from '../api/queries.ts';
+import type { LoadedPages } from '../api/use-load.ts';
 import { LoadMore, PageHeader, Time } from './parts.tsx';
 
 const RESULTS: Record<AuditEntry['result'], string> = { started: 'Started', success: 'Success', failed: 'Failed' };

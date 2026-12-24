@@ -1,6 +1,6 @@
 import { Button, FormField } from '@storepulse/ui';
 import { useState, type FormEvent } from 'react';
-import { messageOf } from '../data/use-load.ts';
+import { messageOf } from '../api/use-load.ts';
 
 interface RequestFormProps {
   /** Rejects with a message to show if the request is refused. */

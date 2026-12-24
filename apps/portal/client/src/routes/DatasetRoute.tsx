@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useParams } from 'react-router';
-import { loadAccount, loadDatasets, loadRequests, requestAccess } from '../data/api.ts';
-import { useLoad } from '../data/use-load.ts';
+import { loadAccount, loadDatasets, loadRequests, requestAccess } from '../api/queries.ts';
+import { useLoad } from '../api/use-load.ts';
 import { DatasetPage } from '../pages/DatasetPage.tsx';
 
 export function DatasetRoute() {
