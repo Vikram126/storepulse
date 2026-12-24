@@ -110,7 +110,7 @@ Every question, time and query ID is in the [permissions test](docs/permissions-
 
 ## How it was built and checked
 
-Claude Code wrote the code, tests and docs, following a staged plan and the rules in [CLAUDE.md](CLAUDE.md). I set the plan and the rules, and decided when each stage was merged. Each part from Stage 4 on was a pull request. No second person has reviewed the code.
+I planned each stage with Claude, approved the plans, ran the live tests with two accounts, and decided what to merge. Claude Code wrote most of the code. It followed the rules in [CLAUDE.md](CLAUDE.md). Each part from Stage 4 on was a pull request. No second person has reviewed the code.
 
 | Check | Result | What it can't show |
 |---|---|---|
@@ -201,4 +201,6 @@ After every deploy, check that `databricks apps get storepulse --profile storepu
 - [Page checks](docs/page-checks.md): accessibility and Lighthouse results
 - [Genie examples](docs/genie-examples.md): the example questions and SQL given to the agents
 
-The portal started from the Databricks [AppKit](https://github.com/databricks/appkit) template, which is under the Apache License 2.0. This project is not affiliated with Databricks.
+## License
+
+[Apache License 2.0](LICENSE). The portal started from the Databricks [AppKit](https://github.com/databricks/appkit) template, which has the same license. [NOTICE](NOTICE) gives credit and lists what was changed. This project is not affiliated with Databricks.
