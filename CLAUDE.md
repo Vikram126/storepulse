@@ -20,7 +20,7 @@ This is a portfolio project. Prefer simple, readable code over clever code.
 - Lakebase (Databricks-hosted PostgreSQL) for app data: users, roles, requests, audit log. Use the AppKit Lakebase plugin.
 - Unity Catalog for the datasets and their permissions
 - Genie for natural-language questions
-- Jest and React Testing Library. Playwright for one end-to-end test.
+- Vitest and React Testing Library. Playwright for one end-to-end test.
 - GitHub Actions, deploying with Databricks bundles
 
 ## Layout
