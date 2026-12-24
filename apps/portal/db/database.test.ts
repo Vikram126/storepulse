@@ -140,7 +140,42 @@ describe('audit log', () => {
   });
 });
 
-test('in part 1 the app cannot change anything except by adding audit rows', async () => {
-  await db.exec('SET LOCAL ROLE portal_app');
-  await expect(db.exec(PENDING)).rejects.toThrow('permission denied');
+describe('what the app can change in requests', () => {
+  beforeEach(() => db.exec(PENDING));
+  const asApp = (sql: string) => db.exec(`SET LOCAL ROLE portal_app; ${sql}`);
+
+  test('it can add a request, decide it, lock it and record the result', async () => {
+    await asApp(PENDING.replace(`'1'`, `'5'`));
+    await approve();
+    await setLatest(`lock_id = gen_random_uuid(), locked_until = now()`);
+    await setLatest(`access_state = 'granted', access_changed_at = now(), lock_id = NULL, locked_until = NULL`);
+  });
+
+  test.each(['id = DEFAULT', `requester_id = '5'`, `dataset_id = 'shifts'`, `reason = 'x'`, 'created_at = now()'])(
+    'it cannot set %s',
+    async (change) => {
+      await expect(asApp(`UPDATE portal.requests SET ${change}`)).rejects.toThrow('permission denied');
+    }
+  );
+
+  test('it cannot add a request that is already approved', async () => {
+    const approved = `INSERT INTO portal.requests (requester_id, dataset_id, reason, decision, decided_by, decided_at)
+      VALUES ('5', 'sales', 'Report', 'approved', '2', now())`;
+    await expect(asApp(approved)).rejects.toThrow('permission denied');
+  });
+
+  test.each([
+    'DELETE FROM portal.requests',
+    `INSERT INTO portal.user_roles VALUES ('1', 'admin')`,
+    `UPDATE portal.datasets SET owner_id = '1'`,
+    `UPDATE portal.datasets SET full_name = 'a.b.c'`,
+    `UPDATE portal.users SET email = 'x@example.com'`,
+    'DELETE FROM portal.agent_datasets',
+  ])('it cannot run: %s', async (sql) => {
+    await expect(asApp(sql)).rejects.toThrow('permission denied');
+  });
+
+  test('a request can only be locked after it is approved', async () => {
+    await expect(setLatest(`lock_id = gen_random_uuid(), locked_until = now()`)).rejects.toThrow('lock_needs_approval');
+  });
 });

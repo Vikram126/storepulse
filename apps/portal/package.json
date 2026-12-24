@@ -20,7 +20,8 @@
     "setup": "appkit setup --write",
     "db:migrate": "tsx db/migrate.ts",
     "db:grant-app": "tsx db/grant-app.ts",
-    "db:setup": "tsx db/setup.ts"
+    "db:setup": "tsx db/setup.ts",
+    "db:set-owner": "tsx db/set-owner.ts"
   },
   "keywords": [],
   "author": "",
