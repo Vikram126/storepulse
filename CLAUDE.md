@@ -25,6 +25,7 @@ This is a portfolio project. Prefer simple, readable code over clever code.
 
 ## Layout
 - `apps/portal`: AppKit app (client and server)
+- `apps/gallery`: static site showing every shared component, with no Databricks connection
 - `packages/ui`: shared components (button, table, form field, status badge, dialog)
 - `packages/eval`: Genie benchmark questions, correct SQL and results
 - `data`: scripts that create the synthetic tables
