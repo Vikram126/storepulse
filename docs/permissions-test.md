@@ -233,7 +233,7 @@ Revoking access blocks new questions, but Genie keeps saved chats, and they stil
 - **What the app sent:** at 00:52:24 UTC, 11 minutes after the revoke, the app sent the second user 3,428 bytes for this chat. Rebuilding that response from the saved chat gives exactly 3,428 bytes with the written answer and results table, and 2,545 without the table. So both were sent.
 - **Where it came from:** the query history shows no query on `shifts` by the second user after the revoke, so this was a saved copy, not a new read.
 
-To consider for the portal: do not reopen old chats for an agent the user has lost access to, and remove the user's access to the agent as well as the table. Neither is built or tested yet.
+To consider for the portal: do not reopen old chats for an agent the user has lost access to, and remove the user's access to the agent as well as the table. The portal has blocked old chats since Stage 5, as the last section shows. Removing access to the agent is still done by hand.
 
 ### Round 7: revoke everything
 
@@ -352,10 +352,8 @@ The retry shows that a failed grant can be completed by someone with the rights.
 
 ### Not tested yet
 
-These are covered by automated tests, but have not been shown on the deployed app:
+This is covered by automated tests, but has not been shown on the deployed app:
 
-- The second user getting access to a whole agent through the portal, and an answer from it.
-- The portal blocking a new question, or an old chat, when the person can't read all of the agent's tables.
 - Two people acting on the same request at the same moment.
 
 ### Undo and final check
@@ -367,3 +365,37 @@ Between 04:22:49 and 04:22:53 UTC, `shifts` was returned to the owner in the por
 App access can take a few minutes to stop working, as round 7 of Stage 3 showed. This time nobody tried to open the app afterwards.
 
 Three things stay on purpose: the second user's account, their requester role in the portal, which gives no access to data, and the test requests with their audit rows.
+
+## Stage 5: from request to answer, and blocked again
+
+Tested on the deployed app on 2026-12-24 (UTC), with the same version as above. This shows that an approval in the portal really gives access, and that the portal closes an agent when any of its tables is missing.
+
+**Setup:** the second user could open the app, the catalog, the schema and the Store Performance agent, but had no access to any table. The question each time was "What was total revenue by region in October 2026?"
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Second user asks, with no table access | 06:08:15 | 403. No query ran as them |
+| They request `stores`, `sales` and `inventory` | 06:10:43 to 06:11:13 | Three requests saved |
+| The owner approves all three | 06:12:26 to 06:12:35 | Three `SELECT` grants, each run as the owner |
+| Second user asks again | 06:13:50 | Answered. The query ran as the second user |
+| The owner revokes `inventory` only | 06:17:24 | Grant gone. `stores` and `sales` still granted |
+| Second user asks again | 06:25:24 | 403. No query ran |
+| Second user opens the saved chat from 06:13 | 06:27:31 | 403, "You need access to these datasets first: inventory." |
+
+The answer matched the expected figures: South $1,563,758.83, Midwest $1,441,996.39, Northeast $812,515.82 and West $798,578.88.
+
+The question needs only `stores` and `sales`, so the last two rows show that the portal requires every table of the agent, not just the ones a question uses.
+
+**How it was checked:** the app's log for the account, address and status of each Genie call, Databricks' query history for who ran each statement, and the grants read back from Unity Catalog.
+
+**Result:** pass.
+
+- The saved chat was opened by its API address, not through the chat page. The page loads old chats from that same address.
+- An earlier try at the last two steps did not count. It was made from the owner's account and opened a different chat.
+- The chat page shows only "HTTP 403" when it is blocked. It should name the missing tables.
+
+### Final undo
+
+The second user's access to the app, the agent, the catalog and the schema was removed by 06:28:18 UTC. The owner then revoked `sales` and `stores` in the portal, at 06:29:43 and 06:29:45.
+
+**Read back at 06:30 UTC:** the second user has no access to the app, either agent, or the catalog, schema and four tables, directly or through a group. No other user or group has a grant on the data. All six test requests are recorded as revoked. The second user's account, their requester role, the requests and the audit rows stay on purpose, as before.
