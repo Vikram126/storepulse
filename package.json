@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "test": "turbo run test",
+    "check:deploy-build": "node scripts/check-deploy-build.mjs",
     "test:e2e": "pnpm --filter @storepulse/portal run test:e2e",
     "build:gallery": "turbo run build --filter=@storepulse/gallery",
     "dev:gallery": "pnpm --filter @storepulse/gallery run dev",
