@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { PORT } from './e2e/people';
+import { GENIE_PORT, PORT } from './e2e/people';
 
 export default defineConfig({
   testDir: './e2e',
@@ -14,8 +14,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       NODE_ENV: 'production',
-      // An address that nothing answers, so a call meant for Databricks fails instead of leaving this computer.
-      DATABRICKS_HOST: 'http://127.0.0.1:9',
+      // The stand-in for Genie, so a call meant for Databricks never leaves this computer.
+      DATABRICKS_HOST: `http://127.0.0.1:${GENIE_PORT}`,
       DATABRICKS_WORKSPACE_ID: 'local',
       DATABRICKS_GENIE_SPACE_ID: 'local-1',
     },

@@ -42,6 +42,24 @@ export interface AuditEntry {
   details: string | null;
 }
 
+export interface Agent {
+  id: string;
+  name: string;
+  description: string;
+  /** Whether the person can read every dataset the agent needs right now. */
+  canUse: boolean;
+  missingDatasets: { id: string }[];
+}
+
+/** Requests made in one week, by what was decided. */
+export interface WeekCount {
+  /** The Monday, for example 2026-12-21. */
+  weekStart: string;
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
 export interface Page<Item> {
   items: Item[];
   /** Null on the last page. */
@@ -80,6 +98,17 @@ export async function loadDatasets() {
   } while (after);
   return datasets;
 }
+
+export const loadAgents = async () =>
+  (
+    await ask<{ agents: Page<Agent> }>(
+      '{ agents(first: 50) { nextCursor items { id name description canUse missingDatasets { id } } } }'
+    )
+  ).agents.items;
+
+export const loadRequestCounts = async () =>
+  (await ask<{ requestCounts: WeekCount[] }>('{ requestCounts { weekStart pending approved rejected } }'))
+    .requestCounts;
 
 export const loadRequests = async (after?: string) =>
   (

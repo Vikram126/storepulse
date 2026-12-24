@@ -11,6 +11,7 @@ import { PublicError } from './errors';
 export const MAX_DEPTH = 5;
 export const MAX_TOKENS = 500;
 export const MAX_PAGE_SIZE = 50;
+export const MAX_WEEKS = 26;
 
 /** Refuses queries that are nested too deeply, including through fragments. */
 export const depthLimit: ValidationRule = (context: ValidationContext) => {
