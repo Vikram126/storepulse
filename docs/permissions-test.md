@@ -393,3 +393,9 @@ The question needs only `stores` and `sales`, so the last two rows show that the
 - The saved chat was opened by its API address, not through the chat page. The page loads old chats from that same address.
 - An earlier try at the last two steps did not count. It was made from the owner's account and opened a different chat.
 - The chat page shows only "HTTP 403" when it is blocked. It should name the missing tables.
+
+### Final undo
+
+The second user's access to the app, the agent, the catalog and the schema was removed by 06:28:18 UTC. The owner then revoked `sales` and `stores` in the portal, at 06:29:43 and 06:29:45.
+
+**Read back at 06:30 UTC:** the second user has no access to the app, either agent, or the catalog, schema and four tables, directly or through a group. No other user or group has a grant on the data. All six test requests are recorded as revoked. The second user's account, their requester role, the requests and the audit rows stay on purpose, as before.
