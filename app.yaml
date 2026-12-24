@@ -6,3 +6,6 @@ env:
     value: 01f1ff2bf0201bedabe3fa55bb17c284
   - name: LABOR_GENIE_SPACE_ID
     value: 01f1ff2bf06f11b8898d5460d4ffeda9
+  # Databricks fills this in from the database attached in databricks.yml.
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres

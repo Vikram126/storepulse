@@ -7,6 +7,7 @@ sync:
   # The running app does not need these.
   exclude:
     - CLAUDE.md
+    - apps/portal/db/**
     - data/**
     - docs/**
     - genie/**
@@ -25,8 +26,19 @@ resources:
       # Genie runs as the signed-in user, so the app asks for the genie scope.
       # Do not attach the agents as resources: that would give the app's own
       # service principal access to them.
+      # catalog.tables:read lets the portal look up which tables the user can read.
       user_api_scopes:
         - genie
+        - catalog.tables:read
+
+      # The app's own database: users, roles, requests and the audit log.
+      # It holds no coffee chain data.
+      resources:
+        - name: postgres
+          postgres:
+            branch: projects/storepulse/branches/production
+            database: projects/storepulse/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
 
 targets:
   default:
